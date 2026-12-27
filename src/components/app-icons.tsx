@@ -19,7 +19,6 @@ const BELL =
   'M12 2a6 6 0 016 6v4l2.5 4.5c-5 2-12 2-17 0L6 12V8a6 6 0 016-6zM9.5 19.7h5a2.5 2.5 0 01-5 0z';
 const STAR = 'M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7-5.9-3.3-5.9 3.3 1.3-6.7L2.5 9.5l6.6-.8z';
 const BOOKMARK = 'M7.5 3h9A1.5 1.5 0 0118 4.5V21l-6-4.5L6 21V4.5A1.5 1.5 0 017.5 3z';
-const MINUS = 'M5 10.5h14a1.5 1.5 0 010 3H5a1.5 1.5 0 010-3z';
 const BAG = 'M7 9V7a5 5 0 0110 0v2h2.5L22 21.5H2L4.5 9zM9 9h6V7a3 3 0 00-6 0z';
 const CARD =
   'M4 4h16a3 3 0 013 3v1H1V7a3 3 0 013-3zM1 10h22v7a3 3 0 01-3 3H4a3 3 0 01-3-3zM13 15v2h6v-2z';
@@ -32,7 +31,6 @@ const PIN =
 
 export const HeartIcon = (props: AppIconProps) => <Shape d={HEART} {...props} />;
 export const HomeIcon = (props: AppIconProps) => <Shape d={HOME} {...props} />;
-export const MinusIcon = (props: AppIconProps) => <Shape d={MINUS} {...props} />;
 export const MessageIcon = (props: AppIconProps) => <Shape d={MESSAGE} {...props} />;
 export const BellIcon = (props: AppIconProps) => <Shape d={BELL} {...props} />;
 export const StarIcon = (props: AppIconProps) => <Shape d={STAR} {...props} />;
@@ -116,3 +114,56 @@ export function TruckIcon({ color, size = 24 }: AppIconProps) {
     </Svg>
   );
 }
+
+type LineProps = AppIconProps & { d: string };
+
+/** Icons made of lines instead of a filled shape. */
+function Lines({ color, d, size = 24 }: LineProps) {
+  return (
+    <Svg
+      fill="none"
+      height={size}
+      stroke={color}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2.2}
+      viewBox="0 0 24 24"
+      width={size}
+    >
+      <Path d={d} />
+    </Svg>
+  );
+}
+
+const CALENDAR = 'M4 6h16v14H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4';
+const CHART = 'M5 20v-8M12 20V4M19 20v-11';
+const WAVE = 'M3 12v1M7 8v8M12 4v16M17 8v8M21 12v1';
+const CLOCK = 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7.5V12l3 2';
+const GIFT =
+  'M4 10h16v10H4zM3 6.5h18V10H3zM12 6.5V20M12 6.5C9 6.5 7 5.5 7.5 4s3.5-1 4.5 2.5C13 3 15.5 2.5 16.5 4S15 6.5 12 6.5z';
+const UP = 'M12 20V4M6.5 9.5L12 4l5.5 5.5';
+const DOWN = 'M12 4v16M6.5 14.5L12 20l5.5-5.5';
+const BOOK =
+  'M12 6.5C10 5 7 4.5 3.5 4.5v14c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-14C17 4.5 14 5 12 6.5zM12 6.5v14';
+const TRASH = 'M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.5 11v5.5M13.5 11v5.5';
+const PHONE =
+  'M8 3h8a1.5 1.5 0 011.5 1.5v15A1.5 1.5 0 0116 21H8a1.5 1.5 0 01-1.5-1.5v-15A1.5 1.5 0 018 3zM11 17.5h2';
+const GRID = 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z';
+const UNDO = 'M8 5L4 9l4 4M4 9h10a5.5 5.5 0 010 11h-4';
+const SEND = 'M21 3L10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z';
+const MOVE = 'M4 8h15M15.5 4.5L19 8l-3.5 3.5M20 16H5M8.5 12.5L5 16l3.5 3.5';
+
+export const CalendarIcon = (props: AppIconProps) => <Lines d={CALENDAR} {...props} />;
+export const ChartIcon = (props: AppIconProps) => <Lines d={CHART} {...props} />;
+export const WaveIcon = (props: AppIconProps) => <Lines d={WAVE} {...props} />;
+export const ClockIcon = (props: AppIconProps) => <Lines d={CLOCK} {...props} />;
+export const GiftIcon = (props: AppIconProps) => <Lines d={GIFT} {...props} />;
+export const UpIcon = (props: AppIconProps) => <Lines d={UP} {...props} />;
+export const DownIcon = (props: AppIconProps) => <Lines d={DOWN} {...props} />;
+export const BookIcon = (props: AppIconProps) => <Lines d={BOOK} {...props} />;
+export const TrashIcon = (props: AppIconProps) => <Lines d={TRASH} {...props} />;
+export const SendIcon = (props: AppIconProps) => <Lines d={SEND} {...props} />;
+export const MoveIcon = (props: AppIconProps) => <Lines d={MOVE} {...props} />;
+export const GridIcon = (props: AppIconProps) => <Lines d={GRID} {...props} />;
+export const UndoIcon = (props: AppIconProps) => <Lines d={UNDO} {...props} />;
+export const PhoneIcon = (props: AppIconProps) => <Lines d={PHONE} {...props} />;

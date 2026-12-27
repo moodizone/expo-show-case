@@ -4,24 +4,23 @@ import { Pressable, View } from 'react-native';
 
 import { FaceIcon, FaceScanIcon } from '@/components/face-icons';
 import { AuthScreen } from '@/components/screen';
-import { useSession } from '@/components/session';
 import { useSignUpDraft } from '@/components/sign-up-draft';
 import { StepButtons } from '@/components/step-buttons';
 import { Button } from '@/components/ui/button';
 import { IconTile } from '@/components/ui/icon-tile';
 import { Sheet } from '@/components/ui/sheet';
 import { Text } from '@/components/ui/text';
+import { signUp } from '@/db/actions';
 import { scanFace } from '@/lib/mock-auth';
 import { useThemeColors } from '@/lib/use-theme-color';
 
 export default function FaceId() {
   const { draft } = useSignUpDraft();
-  const { setUser } = useSession();
   const [scanning, setScanning] = useState(false);
   const [cobalt] = useThemeColors(['--color-cobalt-300']);
 
   const finish = () => {
-    setUser(draft.name || 'Guest');
+    signUp(draft);
     router.dismissTo('/');
   };
   const onScanned = useEffectEvent(finish);

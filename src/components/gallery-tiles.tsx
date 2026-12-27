@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { PromoCard } from '@/components/ui/promo-card';
 import { Sheet } from '@/components/ui/sheet';
 import { Text } from '@/components/ui/text';
+import { updateTable, useTable } from '@/db/database';
 import {
   FRIENDS,
   type GalleryCategory,
@@ -15,16 +16,18 @@ import {
   TILES,
 } from '@/lib/gallery';
 
+const ALL_TILES = [FRIENDS, ...TILES, ...MORE_TILES];
 const ADD = { id: 'add', height: 180 } as const;
 
 /** Coloured tiles in two columns, below one wide tile. You can add tiles and remove them again. */
 export function GalleryTiles({ category }: { category?: GalleryCategory }) {
-  const [tiles, setTiles] = useState([FRIENDS, ...TILES]);
+  const ids = useTable('gallery');
+  const tiles = ids.flatMap((id) => ALL_TILES.find((tile) => tile.id === id) ?? []);
   const [opened, setOpened] = useState<GalleryTile | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
 
   const shown = category ? tiles.filter((tile) => tile.category === category) : tiles;
-  const next = [FRIENDS, ...TILES, ...MORE_TILES].find(
+  const next = ALL_TILES.find(
     (tile) => !tiles.includes(tile) && (!category || tile.category === category),
   );
   const small = shown.filter((tile) => tile !== FRIENDS);
@@ -60,7 +63,7 @@ export function GalleryTiles({ category }: { category?: GalleryCategory }) {
                   <AddCard
                     key={tile.id}
                     label="Add new item"
-                    onPress={() => next && setTiles([...tiles, next])}
+                    onPress={() => next && updateTable('gallery', (all) => [...all, next.id])}
                   />
                 ),
               )}
@@ -76,7 +79,7 @@ export function GalleryTiles({ category }: { category?: GalleryCategory }) {
           <Button
             className="mt-2 self-stretch"
             onPress={() => {
-              setTiles(tiles.filter((tile) => tile !== opened));
+              updateTable('gallery', (all) => all.filter((id) => id !== opened?.id));
               setSheetOpen(false);
             }}
             variant="secondary"

@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useCanGoBack } from 'expo-router';
 import { useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import Animated, {
@@ -15,6 +15,8 @@ import { StepButtons } from '@/components/step-buttons';
 import { Carousel } from '@/components/ui/carousel';
 import { PageDots } from '@/components/ui/page-dots';
 import { Text } from '@/components/ui/text';
+import { finishOnboarding } from '@/db/actions';
+import { isRightToLeft } from '@/lib/direction';
 
 type Slide = { title: string; description: string; scene: SceneName };
 
@@ -40,6 +42,7 @@ const SLIDES: Slide[] = [
 const OTHER_CONTENT = 222;
 
 export default function Onboarding() {
+  const canGoBack = useCanGoBack();
   const [index, setIndex] = useState(0);
   const progress = useSharedValue(0);
   const { height } = useWindowDimensions();
@@ -49,6 +52,7 @@ export default function Onboarding() {
   return (
     <Screen>
       <Carousel
+        rtl={isRightToLeft()}
         accessibilityLabel="Introduction"
         className="pt-5 pb-8"
         data={SLIDES}
@@ -74,10 +78,14 @@ export default function Onboarding() {
       <PageDots className="mt-6" count={SLIDES.length} index={index} progress={progress} />
       <View className="mt-10 px-8">
         <StepButtons
-          onBack={index > 0 ? () => setIndex(index - 1) : goBack}
+          // The first time, there is nothing before this screen.
+          onBack={index > 0 ? () => setIndex(index - 1) : canGoBack ? goBack : null}
           onNext={() => {
             if (index < SLIDES.length - 1) setIndex(index + 1);
-            else router.replace('/sign-in');
+            else {
+              finishOnboarding();
+              router.replace('/sign-in');
+            }
           }}
         />
       </View>

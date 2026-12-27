@@ -9,10 +9,16 @@
     "includes": [
       "**",
       "!src/components/ui",
+      "!src/components/charts",
+      "!src/lib/calendar-dates.ts",
+      "!src/lib/chart.ts",
       "!src/lib/marvie-theme.css",
+      "!src/lib/stroke-progress.ts",
+      "!src/lib/tones.ts",
       "!src/lib/use-android-back.ts",
       "!src/lib/use-theme-color.ts",
-      "!src/lib/utils.ts"
+      "!src/lib/utils.ts",
+      "!src/lib/waveform-samples.ts"
     ]
   },
   "formatter": {

@@ -2,51 +2,29 @@ import { useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 
 import { CutleryIcon } from '@/components/app-icons';
-import { Scene, type SceneName, StreetMap } from '@/components/scene';
+import { Scene, StreetMap } from '@/components/scene';
 import { TabScreen, useTabBarSpace } from '@/components/tab-screen';
 import { BookedCard } from '@/components/ui/booked-card';
 import { Button } from '@/components/ui/button';
 import { PlaceCard } from '@/components/ui/place-card';
 import { Sheet } from '@/components/ui/sheet';
 import { Text } from '@/components/ui/text';
-
-type Booking = {
-  id: string;
-  title: string;
-  description: string;
-  emoji?: string;
-  scene?: SceneName;
-};
-
-const BOOKINGS: Booking[] = [
-  {
-    id: 'exhibition',
-    title: 'Booked for 8 PM',
-    description:
-      'This is an event manager that will help you choose the most interesting exhibition.',
-    emoji: '🖼️',
-  },
-  {
-    id: 'walk',
-    title: 'Booked for Sunday',
-    description: 'A guided walk through the canyon. Bring water and good shoes.',
-    scene: 'canyon',
-  },
-  {
-    id: 'concert',
-    title: 'Booked for 12 May',
-    description: 'Open air concert at the lake. The doors open at seven.',
-    scene: 'lake',
-  },
-];
+import { addEvent, removeEvent } from '@/db/actions';
+import { useTable } from '@/db/database';
+import type { CalendarEvent } from '@/db/types';
+import { addDays, dayKey } from '@/lib/dates';
+import { bookingTitle, eventsAfter } from '@/lib/events';
 
 const GAP = 17;
 const MARGIN = 28;
 
 export default function FeedMap() {
-  const [bookings, setBookings] = useState(BOOKINGS);
+  const today = dayKey();
+  const bookings = eventsAfter(useTable('events'), addDays(today, -1)).filter(
+    ({ booking }) => booking,
+  );
   const [mapOpen, setMapOpen] = useState(false);
-  const [chosen, setChosen] = useState<Booking | null>(null);
+  const [chosen, setChosen] = useState<CalendarEvent | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const tabBarSpace = useTabBarSpace();
   const cardWidth = useWindowDimensions().width - MARGIN * 2;
@@ -83,13 +61,19 @@ export default function FeedMap() {
               <View key={booking.id} style={{ width: cardWidth }}>
                 <BookedCard
                   description={booking.description}
-                  image={booking.scene ? <Scene name={booking.scene} /> : booking.emoji}
+                  image={
+                    booking.booking?.scene ? (
+                      <Scene name={booking.booking.scene} />
+                    ) : (
+                      booking.booking?.emoji
+                    )
+                  }
                   moreLabel={`More about ${booking.title}`}
                   onMorePress={() => {
                     setChosen(booking);
                     setSheetOpen(true);
                   }}
-                  title={booking.title}
+                  title={bookingTitle(booking, today)}
                 />
               </View>
             ))}
@@ -109,6 +93,21 @@ export default function FeedMap() {
           >
             <StreetMap />
           </View>
+          <Button
+            onPress={() => {
+              addEvent({
+                title: 'Dinner at Corner Diner',
+                description: 'A table for two. American kitchen, 2.1 km from you.',
+                start: today,
+                time: '9:00 PM',
+                tone: 'carrot',
+                booking: { emoji: '🍔' },
+              });
+              setMapOpen(false);
+            }}
+          >
+            Book a table for tonight
+          </Button>
           <Button onPress={() => setMapOpen(false)} variant="secondary">
             Close the map
           </Button>
@@ -123,7 +122,7 @@ export default function FeedMap() {
           </View>
           <Button
             onPress={() => {
-              setBookings(bookings.filter((booking) => booking !== chosen));
+              if (chosen) removeEvent(chosen.id);
               setSheetOpen(false);
             }}
             variant="secondary"

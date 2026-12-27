@@ -14,66 +14,63 @@ import {
   StarIcon,
 } from '@/components/app-icons';
 import { GalleryTiles } from '@/components/gallery-tiles';
-import { MissingPage } from '@/components/missing-page';
-import { useSession } from '@/components/session';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Chips } from '@/components/ui/chips';
 import { SideMenu } from '@/components/ui/side-menu';
 import { Text } from '@/components/ui/text';
+import { useTable } from '@/db/database';
+import { isRightToLeft } from '@/lib/direction';
 import type { GalleryCategory } from '@/lib/gallery';
 
-const ITEMS: { label: string; icon: ComponentType<AppIconProps>; href?: Href }[] = [
+const ITEMS: { label: string; icon: ComponentType<AppIconProps>; href: Href }[] = [
   { label: 'Shop', icon: BagIcon, href: '/store' },
-  { label: 'Payment', icon: CardIcon },
+  { label: 'Payment', icon: CardIcon, href: '/payment' },
   { label: 'Chat', icon: ChatsIcon, href: '/contacts' },
-  { label: 'Notifications', icon: BellIcon },
+  { label: 'Notifications', icon: BellIcon, href: '/notifications' },
   { label: 'Settings', icon: GearIcon, href: '/settings' },
-  { label: 'Rate Us', icon: StarIcon },
+  { label: 'Rate Us', icon: StarIcon, href: '/rate' },
 ];
 
 export default function Menu() {
-  const { user } = useSession();
+  const user = useTable('user');
   // The design shows the open menu.
   const [open, setOpen] = useState(true);
-  const [missing, setMissing] = useState<string | null>(null);
 
   return (
-    <>
-      <SideMenu
-        footer={
-          <Button className="ms-[31px] mt-5 w-40" onPress={() => setOpen(false)}>
-            Next
-          </Button>
-        }
-        header={
-          <View className="gap-3 pb-1.5">
-            <View className="ms-[21px] self-start rounded-[34px] border border-border border-dashed p-2">
-              <Avatar
-                alt=""
-                className="bg-[#edf1fa]"
-                fallback={<Text className="text-5xl">🐥</Text>}
-                shape="square"
-                size="lg"
-              />
-            </View>
-            <Text className="ms-[29px] text-2xl" variant="title">
-              {user ?? 'Shelly'}
-            </Text>
+    <SideMenu
+      footer={
+        <Button className="ms-[31px] mt-5 w-40" onPress={() => setOpen(false)}>
+          Next
+        </Button>
+      }
+      header={
+        <View className="gap-3 pb-1.5">
+          <View className="ms-[21px] self-start rounded-[34px] border border-border border-dashed p-2">
+            <Avatar
+              alt=""
+              className="bg-[#edf1fa]"
+              fallback={<Text className="text-5xl">{user?.emoji ?? '🐥'}</Text>}
+              shape="square"
+              size="lg"
+            />
           </View>
-        }
-        items={ITEMS.map(({ href, icon, label }) => ({
-          icon,
-          label,
-          onPress: () => (href ? router.push(href) : setMissing(label)),
-        }))}
-        onOpenChange={setOpen}
-        open={open}
-      >
-        <PageBehind onOpenMenu={() => setOpen(true)} />
-      </SideMenu>
-      <MissingPage onClose={() => setMissing(null)} page={missing} />
-    </>
+          <Text className="ms-[29px] text-2xl" variant="title">
+            {user?.name ?? 'Shelly'}
+          </Text>
+        </View>
+      }
+      items={ITEMS.map(({ href, icon, label }) => ({
+        icon,
+        label,
+        onPress: () => router.push(href),
+      }))}
+      onOpenChange={setOpen}
+      open={open}
+      rtl={isRightToLeft()}
+    >
+      <PageBehind onOpenMenu={() => setOpen(true)} />
+    </SideMenu>
   );
 }
 

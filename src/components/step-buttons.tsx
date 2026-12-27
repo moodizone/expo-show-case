@@ -7,12 +7,13 @@ import { ArrowIcon, type IconProps } from '@/components/ui/icons';
 
 const BackArrow = (props: IconProps) => <ArrowIcon to="start" {...props} />;
 
-type StepButtonsProps = { onNext: () => unknown; onBack?: () => void };
+/** Pass null for `onBack` when there is nothing to go back to. */
+type StepButtonsProps = { onNext: () => unknown; onBack?: (() => void) | null };
 
 export function StepButtons({ onBack = goBack, onNext }: StepButtonsProps) {
   return (
     <View className="flex-row gap-3">
-      <IconButton accessibilityLabel="Back" icon={BackArrow} onPress={onBack} />
+      {onBack ? <IconButton accessibilityLabel="Back" icon={BackArrow} onPress={onBack} /> : null}
       <NextButton className="flex-1" onPress={onNext} />
     </View>
   );

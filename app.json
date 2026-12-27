@@ -17,6 +17,7 @@
     "web": { "output": "single", "favicon": "./assets/images/favicon.png" },
     "plugins": [
       "expo-router",
+      "expo-sqlite",
       [
         "expo-splash-screen",
         {

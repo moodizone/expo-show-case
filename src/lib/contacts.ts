@@ -1,15 +1,24 @@
+import type { Message } from '@/db/types';
+import { shortTime } from '@/lib/dates';
+import type { Tone } from '@/lib/tones';
+
 export type Contact = {
   id: string;
   firstName: string;
   lastName: string;
   emoji: string;
-  tone: 'coral' | 'carrot' | 'sunglow' | 'meadow' | 'cobalt' | 'royal';
-  message: string;
+  tone: Tone;
+};
+
+/** A contact with the last message of your chat. */
+export type Chat = Contact & {
+  message?: string;
   kind?: 'voice' | 'attachment';
-  time: string;
-  /** How many messages are new, or true for one that needs no count. */
-  unread?: number | boolean;
-  seen?: boolean;
+  time?: string;
+  /** How many messages are new. */
+  unread: number;
+  /** The last message is yours, and they have read it. */
+  seen: boolean;
 };
 
 export type ContactSort = 'none' | 'first-name' | 'last-name';
@@ -17,13 +26,44 @@ export type ContactSort = 'none' | 'first-name' | 'last-name';
 export const fullName = ({ firstName, lastName }: Contact) => `${firstName} ${lastName}`.trim();
 
 /** The contacts whose name contains `query`, in the chosen order. "none" keeps the newest first. */
-export function selectContacts(contacts: Contact[], query: string, sort: ContactSort) {
+export function selectContacts<Row extends Contact>(
+  contacts: Row[],
+  query: string,
+  sort: ContactSort,
+) {
   const search = query.trim().toLowerCase();
   const found = contacts.filter((contact) => fullName(contact).toLowerCase().includes(search));
 
   if (sort === 'none') return found;
   const key = sort === 'first-name' ? 'firstName' : 'lastName';
   return found.sort((a, b) => a[key].localeCompare(b[key]));
+}
+
+/** Every contact with their last message, the newest first. People without messages come last. */
+export function toChats(contacts: Contact[], messages: Message[], now = new Date()): Chat[] {
+  const newest = (contact: Contact) =>
+    messages
+      .filter(({ contactId }) => contactId === contact.id)
+      .reduce<Message | undefined>(
+        (last, message) => (last && last.createdAt > message.createdAt ? last : message),
+        undefined,
+      );
+
+  return contacts
+    .map((contact) => ({ contact, last: newest(contact) }))
+    .sort((a, b) => (b.last?.createdAt ?? '').localeCompare(a.last?.createdAt ?? ''))
+    .map(({ contact, last }) => ({
+      ...contact,
+      message: last?.recordingId
+        ? 'Sent a voice message'
+        : last?.scene
+          ? 'Sent an attachment'
+          : last?.text,
+      kind: last?.recordingId ? 'voice' : last?.scene ? 'attachment' : undefined,
+      time: last && shortTime(last.createdAt, now),
+      unread: messages.filter(({ contactId, read }) => contactId === contact.id && !read).length,
+      seen: last?.fromMe ?? false,
+    }));
 }
 
 /** Made-up people. The app does not read the phone's own contacts. */
@@ -34,9 +74,6 @@ export const CONTACTS: Contact[] = [
     lastName: 'Smith',
     emoji: '👩🏾',
     tone: 'sunglow',
-    message: 'Great. I will have a look',
-    time: '4:20 PM',
-    unread: 3,
   },
   {
     id: '2',
@@ -44,9 +81,6 @@ export const CONTACTS: Contact[] = [
     lastName: 'Okafor',
     emoji: '👨🏻',
     tone: 'meadow',
-    message: 'See you at the station',
-    time: '4:05 PM',
-    seen: true,
   },
   {
     id: '3',
@@ -54,9 +88,6 @@ export const CONTACTS: Contact[] = [
     lastName: 'Wu',
     emoji: '👩🏻',
     tone: 'coral',
-    message: 'Sent a voice message',
-    kind: 'voice',
-    time: '3:48 PM',
   },
   {
     id: '4',
@@ -64,10 +95,6 @@ export const CONTACTS: Contact[] = [
     lastName: 'Alvarez',
     emoji: '👴🏽',
     tone: 'sunglow',
-    message: 'Sent an attachment',
-    kind: 'attachment',
-    time: '2:30 PM',
-    unread: true,
   },
   {
     id: '5',
@@ -75,9 +102,6 @@ export const CONTACTS: Contact[] = [
     lastName: 'Ahmadi',
     emoji: '👩🏽',
     tone: 'royal',
-    message: 'Dinner on Friday?',
-    time: '1:15 PM',
-    unread: 1,
   },
   {
     id: '6',
@@ -85,9 +109,6 @@ export const CONTACTS: Contact[] = [
     lastName: 'Novak',
     emoji: '🧔🏻',
     tone: 'meadow',
-    message: 'Thanks, that worked',
-    time: '11:02 AM',
-    seen: true,
   },
   {
     id: '7',
@@ -95,9 +116,6 @@ export const CONTACTS: Contact[] = [
     lastName: 'Haddad',
     emoji: '🧕🏽',
     tone: 'coral',
-    message: 'Sent a voice message',
-    kind: 'voice',
-    time: '9:40 AM',
   },
   {
     id: '8',
@@ -105,9 +123,6 @@ export const CONTACTS: Contact[] = [
     lastName: 'Baker',
     emoji: '👨🏿',
     tone: 'carrot',
-    message: 'The keys are with the neighbours',
-    time: 'Yesterday',
-    unread: 12,
   },
   {
     id: '9',
@@ -115,9 +130,6 @@ export const CONTACTS: Contact[] = [
     lastName: 'Sato',
     emoji: '👧🏻',
     tone: 'cobalt',
-    message: 'Sent an attachment',
-    kind: 'attachment',
-    time: 'Yesterday',
   },
   {
     id: '10',
@@ -125,9 +137,6 @@ export const CONTACTS: Contact[] = [
     lastName: 'Petrov',
     emoji: '👨🏼',
     tone: 'royal',
-    message: 'Good luck with the interview!',
-    time: 'Monday',
-    seen: true,
   },
   {
     id: '11',
@@ -135,8 +144,6 @@ export const CONTACTS: Contact[] = [
     lastName: 'Costa',
     emoji: '👩🏼',
     tone: 'sunglow',
-    message: 'I found your umbrella',
-    time: 'Monday',
   },
   {
     id: '12',
@@ -144,8 +151,5 @@ export const CONTACTS: Contact[] = [
     lastName: 'Mensah',
     emoji: '👨🏾',
     tone: 'meadow',
-    message: 'Same time next week',
-    time: 'Sunday',
-    seen: true,
   },
 ];

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { ProductArt } from '@/components/product-art';
-import { useStore } from '@/components/store';
+import { cartActions } from '@/components/store';
 import { Button } from '@/components/ui/button';
 import { Chips } from '@/components/ui/chips';
 import { Sheet } from '@/components/ui/sheet';
@@ -33,7 +33,6 @@ export function ProductSheet({ onClose, product }: ProductSheetProps) {
 }
 
 function Content({ onClose, product }: { onClose: () => void; product: Product }) {
-  const { add } = useStore();
   const [size, setSize] = useState(product.sizes[1] ?? '');
   const [added, setAdded] = useState(false);
 
@@ -74,7 +73,7 @@ function Content({ onClose, product }: { onClose: () => void; product: Product }
       ) : (
         <Button
           onPress={() => {
-            add(product.id, size);
+            cartActions.add(product.id, size);
             setAdded(true);
           }}
         >

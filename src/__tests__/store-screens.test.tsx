@@ -2,6 +2,8 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 
+import { signInAs } from '@/db/actions';
+
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 const press = (name: string | RegExp) => fireEvent.press(button(name));
 const choose = (name: string) => fireEvent.press(screen.getByRole('radio', { name }));
@@ -12,6 +14,7 @@ const products = () =>
 
 beforeEach(() => {
   jest.useFakeTimers();
+  signInAs('sam');
 });
 
 test('choosing a category in the store', async () => {

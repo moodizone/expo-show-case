@@ -4,7 +4,7 @@ import { ScrollView, View } from 'react-native';
 
 import { ProductGrid } from '@/components/product-grid';
 import { ProductSheet } from '@/components/product-sheet';
-import { useStore } from '@/components/store';
+import { useLikes } from '@/components/store';
 import { TabScreen, useTabBarSpace } from '@/components/tab-screen';
 import { Chips } from '@/components/ui/chips';
 import { Text } from '@/components/ui/text';
@@ -24,7 +24,7 @@ type Filter = (typeof FILTERS)[number]['value'];
 export default function StoreGallery() {
   const params = useLocalSearchParams<{ filter?: string }>();
   const filter: Filter = FILTERS.find(({ value }) => value === params.filter)?.value ?? 'all';
-  const { likes } = useStore();
+  const likes = useLikes();
   const [product, setProduct] = useState<Product | null>(null);
   const tabBarSpace = useTabBarSpace();
   const products = filterProducts(PRODUCTS, filter, likes);

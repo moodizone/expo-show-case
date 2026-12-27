@@ -1,20 +1,23 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 
 import { FormField } from '@/components/form-field';
 import { AuthScreen } from '@/components/screen';
-import { useSession } from '@/components/session';
 import { NextButton } from '@/components/step-buttons';
 import { Button } from '@/components/ui/button';
 import { IconTile } from '@/components/ui/icon-tile';
 import { LockIcon, UserIcon } from '@/components/ui/icons';
+import { Sheet } from '@/components/ui/sheet';
+import { Text } from '@/components/ui/text';
+import { signInAs } from '@/db/actions';
 import { signInSchema } from '@/lib/auth-schemas';
 import { signIn } from '@/lib/mock-auth';
 
 export default function SignIn() {
-  const { setUser } = useSession();
+  const [helping, setHelping] = useState(false);
   const { control, formState, handleSubmit, setFocus } = useForm({
     defaultValues: { username: '', password: '' },
     resolver: zodResolver(signInSchema),
@@ -22,7 +25,7 @@ export default function SignIn() {
 
   const submit = handleSubmit(async ({ username }) => {
     await signIn();
-    setUser(username);
+    signInAs(username);
     router.dismissTo('/');
   });
 
@@ -58,19 +61,26 @@ export default function SignIn() {
         label="Sign in"
         onPress={submit}
       />
-      <Button
-        className="mt-1.5"
-        onPress={() =>
-          Alert.alert('No password needed', 'This is a demo: any username and password will do.')
-        }
-        size="sm"
-        variant="ghost"
-      >
+      <Button className="mt-1.5" onPress={() => setHelping(true)} size="sm" variant="ghost">
         Forgot password?
       </Button>
       <Button className="mt-9" onPress={() => router.push('/sign-up')} variant="secondary">
         Create an account
       </Button>
+
+      <Sheet accessibilityLabel="No password needed" onOpenChange={setHelping} open={helping}>
+        <View className="gap-6">
+          <View className="gap-2">
+            <Text variant="title">No password needed</Text>
+            <Text className="text-muted-foreground">
+              This is a demo: any username and password will do.
+            </Text>
+          </View>
+          <Button onPress={() => setHelping(false)} variant="secondary">
+            OK
+          </Button>
+        </View>
+      </Sheet>
     </AuthScreen>
   );
 }

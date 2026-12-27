@@ -8,6 +8,7 @@ import { StarIcon } from '@/components/ui/icons';
 import { MediaCard } from '@/components/ui/media-card';
 import { PromoCard } from '@/components/ui/promo-card';
 import { Text } from '@/components/ui/text';
+import { updateTable, useTable } from '@/db/database';
 import { toggle } from '@/lib/store';
 
 const STORIES: {
@@ -42,7 +43,7 @@ const STORIES: {
 
 export default function Feed() {
   const [messageOpen, setMessageOpen] = useState(true);
-  const [likes, setLikes] = useState<string[]>([]);
+  const likes = useTable('likedStories');
   const tabBarSpace = useTabBarSpace();
 
   return (
@@ -70,7 +71,7 @@ export default function Feed() {
                 key={id}
                 liked={liked}
                 likes={`${others + (liked ? 1 : 0)} likes`}
-                onLikedChange={() => setLikes(toggle(likes, id))}
+                onLikedChange={() => updateTable('likedStories', (all) => toggle(all, id))}
                 onPress={() => router.push('/feed/cards')}
                 title={title}
               />

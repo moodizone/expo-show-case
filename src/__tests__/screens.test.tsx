@@ -1,6 +1,9 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 
+import { signInAs } from '@/db/actions';
+import { readTable } from '@/db/database';
+
 const type = (label: string, text: string) =>
   fireEvent.changeText(screen.getByLabelText(label), text);
 const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
@@ -12,7 +15,7 @@ const pressNextInSheet = () =>
 const pass = (ms: number) => act(async () => jest.advanceTimersByTime(ms));
 
 beforeEach(() => {
-  jest.useFakeTimers();
+  jest.useFakeTimers({ now: new Date(2026, 3, 20, 16, 20) });
 });
 
 test('signing up from the name to the home screen', async () => {
@@ -61,7 +64,7 @@ test('signing up from the name to the home screen', async () => {
   await press('Next');
   await pass(2000);
   await waitFor(() => expect(screen).toHavePathname('/'));
-  expect(screen.getByText('Signed in as Sam Lee')).toBeOnTheScreen();
+  expect(screen.getByText('Hello, Sam')).toBeOnTheScreen();
 });
 
 test('closing the Face ID prompt cancels the scan', async () => {
@@ -88,7 +91,7 @@ test('signing in', async () => {
   await press('Sign in');
   await pass(700);
   await waitFor(() => expect(screen).toHavePathname('/'));
-  expect(screen.getByText('Signed in as austin')).toBeOnTheScreen();
+  expect(screen.getByText('Hello, austin')).toBeOnTheScreen();
 });
 
 test('onboarding ends at sign in', async () => {
@@ -106,7 +109,7 @@ test('searching and sorting contacts', async () => {
   const firstRow = () => screen.getAllByRole('button', { name: /, / })[0];
 
   expect(firstRow()).toHaveAccessibleName(
-    'Alice Smith, Great. I will have a look, 4:20 PM, 3 unread',
+    'Alice Smith, Great. I will have a look at the trains, 3:22 PM, 3 unread',
   );
 
   await press('Sort');
@@ -124,10 +127,9 @@ test('the side menu opens other screens, and has the gallery behind it', async (
   await renderRouter('./src/app', { initialUrl: '/menu' });
 
   await fireEvent.press(screen.getByRole('menuitem', { name: 'Payment' }));
-  await pass(500);
-  expect(screen.getByText('This page is not in the app yet.')).toBeOnTheScreen();
-  await press('OK');
-  await pass(500);
+  await waitFor(() => expect(screen).toHavePathname('/payment'));
+  await press('Back');
+  await waitFor(() => expect(screen).toHavePathname('/menu'));
 
   await fireEvent.press(screen.getByRole('radio', { name: 'Camping' }));
   expect(screen.getByRole('button', { name: 'When you wake up' })).toBeOnTheScreen();
@@ -139,18 +141,20 @@ test('the side menu opens other screens, and has the gallery behind it', async (
 });
 
 test('settings can be switched, and lead back home', async () => {
+  signInAs('sam');
   await renderRouter('./src/app', { initialUrl: '/settings' });
 
   const notifications = () => screen.getByRole('switch', { name: 'Notifications' });
-  expect(notifications()).not.toBeChecked();
-  await fireEvent.press(notifications());
   expect(notifications()).toBeChecked();
+  await fireEvent.press(notifications());
+  expect(notifications()).not.toBeChecked();
+  await fireEvent.press(screen.getByRole('switch', { name: 'Dark theme' }));
+  expect(readTable('settings')).toMatchObject({ notifications: false, theme: 'dark' });
 
   await press('Bookmarks');
-  expect(screen.getByText('This page is not in the app yet.')).toBeOnTheScreen();
+  await waitFor(() => expect(screen).toHavePathname('/bookmarks'));
+  await press('Back');
 
-  await press('OK');
-  await pass(500);
   await fireEvent.press(screen.getByRole('tab', { name: 'Home' }));
   await waitFor(() => expect(screen).toHavePathname('/'));
 });

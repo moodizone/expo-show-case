@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
 import { ProductArt } from '@/components/product-art';
-import { useStore } from '@/components/store';
+import { toggleLike, useLikes } from '@/components/store';
 import { ProductCard } from '@/components/ui/product-card';
 import { formatPrice, type Product } from '@/lib/store';
 
@@ -9,7 +9,7 @@ type ProductGridProps = { products: Product[]; onProductPress: (product: Product
 
 /** Products in two columns, each with a heart. */
 export function ProductGrid({ onProductPress, products }: ProductGridProps) {
-  const { likes, toggleLike } = useStore();
+  const likes = useLikes();
 
   return (
     <View className="flex-row flex-wrap justify-between gap-y-[30px]">

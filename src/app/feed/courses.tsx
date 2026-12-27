@@ -7,6 +7,7 @@ import { ActionCard } from '@/components/ui/action-card';
 import { PauseIcon } from '@/components/ui/icons';
 import { MediaRow } from '@/components/ui/media-row';
 import { Text } from '@/components/ui/text';
+import { updateTable, useTable } from '@/db/database';
 import type { Tone } from '@/lib/tones';
 
 const COURSES = [
@@ -35,12 +36,9 @@ const LESSONS: { id: string; title: string; minutes: number; emoji: string; tone
   { id: 'focus', title: 'Stay focused', minutes: 15, emoji: '🐳', tone: 'cobalt' },
 ];
 
-/** Percent already played, for the lessons that were started earlier. */
-const STARTED: Record<string, number> = { breathe: 75, stretch: 75, sleep: 40 };
-
 export default function Courses() {
   const [playing, setPlaying] = useState<string | null>(null);
-  const [played, setPlayed] = useState(STARTED);
+  const played = useTable('lessons');
   const tabBarSpace = useTabBarSpace();
 
   // There is no sound: a lesson that plays only moves on by 1% every second.
@@ -48,7 +46,7 @@ export default function Courses() {
     if (!playing) return;
     const timer = setInterval(
       () =>
-        setPlayed((current) => ({
+        updateTable('lessons', (current) => ({
           ...current,
           [playing]: Math.min((current[playing] ?? 0) + 1, 100),
         })),

@@ -1,22 +1,34 @@
+import { type Href, router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { Uniwind, useUniwind } from 'uniwind';
+import { useUniwind } from 'uniwind';
 
 import {
+  BagIcon,
   BellIcon,
   BookmarkIcon,
+  GridIcon,
   HeartIcon,
   HomeIcon,
   MessageIcon,
+  MoveIcon,
   StarIcon,
+  TrashIcon,
 } from '@/components/app-icons';
-import { MissingPage } from '@/components/missing-page';
-import { useSession } from '@/components/session';
 import { TabScreen, useTabBarSpace } from '@/components/tab-screen';
 import { Avatar } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
 import { IconTile, type IconTileProps } from '@/components/ui/icon-tile';
+import { UserIcon } from '@/components/ui/icons';
 import { ListRow } from '@/components/ui/list-row';
+import { Sheet } from '@/components/ui/sheet';
 import { Switch } from '@/components/ui/switch';
+import { Text } from '@/components/ui/text';
+import { changeSettings, signOut } from '@/db/actions';
+import { resetDatabase, useTable } from '@/db/database';
+import { isRightToLeft, setRightToLeft } from '@/lib/direction';
+
+const open = (href: Href) => router.push(href);
 
 const Tile = (props: Pick<IconTileProps, 'icon' | 'tone'>) => (
   <IconTile size="sm" variant="solid" {...props} />
@@ -24,10 +36,10 @@ const Tile = (props: Pick<IconTileProps, 'icon' | 'tone'>) => (
 
 export default function Settings() {
   const { theme } = useUniwind();
-  const { user } = useSession();
-  const [messages, setMessages] = useState(true);
-  const [notifications, setNotifications] = useState(false);
-  const [missing, setMissing] = useState<string | null>(null);
+  const user = useTable('user');
+  const { messages, notifications } = useTable('settings');
+  const invitations = useTable('invitations');
+  const [resetting, setResetting] = useState(false);
   const tabBarSpace = useTabBarSpace();
 
   return (
@@ -36,27 +48,29 @@ export default function Settings() {
         <ListRow
           className="border-border border-y-[0.5px]"
           // The invisible mark keeps the number in order in right-to-left text.
-          description={'\u200E+31 20 555 0123\nalice@example.com'}
-          onPress={() => setMissing('Profile')}
-          startSlot={<Avatar alt="" fallback="👩🏾" tone="sunglow" />}
-          title={user ?? 'Alice Smith'}
+          description={`\u200E${user?.phone ?? '+31 20 555 0123'}\n${user?.email ?? 'alice@example.com'}`}
+          onPress={() => open('/profile')}
+          startSlot={
+            <Avatar alt="" fallback={user?.emoji ?? '👩🏾'} tone={user?.tone ?? 'sunglow'} />
+          }
+          title={user?.name ?? 'Alice Smith'}
         />
 
         <View className="mt-6 bg-card">
           <ListRow
-            onPress={() => setMissing('Favourites')}
+            onPress={() => open('/store/gallery?filter=liked')}
             separator="edge"
             startSlot={<Tile icon={HeartIcon} tone="coral" />}
             title="Favourites"
           />
           <ListRow
-            onPress={() => setMissing('Bookmarks')}
+            onPress={() => open('/bookmarks')}
             separator="edge"
             startSlot={<Tile icon={BookmarkIcon} tone="sunglow" />}
             title="Bookmarks"
           />
           <ListRow
-            onPress={() => setMissing('Addresses')}
+            onPress={() => open('/addresses')}
             startSlot={<Tile icon={HomeIcon} tone="meadow" />}
             title="Addresses"
           />
@@ -68,7 +82,7 @@ export default function Settings() {
               <Switch
                 accessibilityLabel="Dark theme"
                 checked={theme === 'dark'}
-                onCheckedChange={(dark) => Uniwind.setTheme(dark ? 'dark' : 'light')}
+                onCheckedChange={(dark) => changeSettings({ theme: dark ? 'dark' : 'light' })}
               />
             }
             separator="title"
@@ -80,7 +94,7 @@ export default function Settings() {
               <Switch
                 accessibilityLabel="Messages"
                 checked={messages}
-                onCheckedChange={setMessages}
+                onCheckedChange={(checked) => changeSettings({ messages: checked })}
               />
             }
             separator="title"
@@ -92,7 +106,7 @@ export default function Settings() {
               <Switch
                 accessibilityLabel="Notifications"
                 checked={notifications}
-                onCheckedChange={setNotifications}
+                onCheckedChange={(checked) => changeSettings({ notifications: checked })}
               />
             }
             separator="edge"
@@ -100,20 +114,88 @@ export default function Settings() {
             title="Notifications"
           />
           <ListRow
-            badge={3}
-            onPress={() => setMissing('Invitations')}
+            badge={invitations.length}
+            onPress={() => open('/invitations')}
             separator="edge"
             startSlot={<Tile icon={HeartIcon} tone="coral" />}
             title="Invitations"
           />
           <ListRow
-            onPress={() => setMissing('Reading list')}
+            onPress={() => open('/reading')}
             startSlot={<Tile icon={BookmarkIcon} tone="sunglow" />}
             title="Reading list"
           />
         </View>
+
+        {/* Not in the design. */}
+        <View className="mt-6 bg-card">
+          <ListRow
+            onPress={() => open('/orders')}
+            separator="edge"
+            startSlot={<Tile icon={BagIcon} tone="cobalt" />}
+            title="Orders"
+          />
+          <ListRow
+            endSlot={
+              <Switch
+                accessibilityLabel="Right to left"
+                checked={isRightToLeft()}
+                onCheckedChange={setRightToLeft}
+              />
+            }
+            separator="edge"
+            startSlot={<Tile icon={MoveIcon} tone="royal" />}
+            title="Right to left"
+          />
+          <ListRow
+            onPress={() => open('/screens')}
+            separator="edge"
+            startSlot={<Tile icon={GridIcon} tone="meadow" />}
+            title="All screens"
+          />
+          <ListRow
+            onPress={() => setResetting(true)}
+            separator={user ? 'edge' : undefined}
+            startSlot={<Tile icon={TrashIcon} tone="coral" />}
+            title="Reset the demo"
+          />
+          {user ? (
+            <ListRow
+              onPress={() => {
+                signOut();
+                router.dismissTo('/');
+              }}
+              startSlot={<Tile icon={UserIcon} tone="carrot" />}
+              title="Sign out"
+            />
+          ) : null}
+        </View>
       </ScrollView>
-      <MissingPage onClose={() => setMissing(null)} page={missing} />
+
+      <Sheet accessibilityLabel="Reset the demo" onOpenChange={setResetting} open={resetting}>
+        <View className="gap-6">
+          <View className="gap-2">
+            <Text variant="title">Reset the demo?</Text>
+            <Text className="text-muted-foreground">
+              Orders, messages, posts and everything else go back to how they were at the start. You
+              stay signed in.
+            </Text>
+          </View>
+          <View className="gap-3">
+            <Button
+              onPress={() => {
+                resetDatabase();
+                setResetting(false);
+              }}
+            >
+              Reset
+            </Button>
+            <Button onPress={() => setResetting(false)} variant="ghost">
+              Cancel
+            </Button>
+          </View>
+        </View>
+      </Sheet>
     </TabScreen>
   );
 }

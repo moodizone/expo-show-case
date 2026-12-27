@@ -3,18 +3,16 @@ import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { MinusIcon, TruckIcon } from '@/components/app-icons';
-import { MissingPage } from '@/components/missing-page';
+import { TruckIcon } from '@/components/app-icons';
 import { ProductArt } from '@/components/product-art';
 import { sizeOptions } from '@/components/product-sheet';
-import { useStore } from '@/components/store';
+import { cartActions, useCart } from '@/components/store';
 import { Button } from '@/components/ui/button';
 import { CartItem } from '@/components/ui/cart-item';
 import { CartSummary } from '@/components/ui/cart-summary';
 import { Chips } from '@/components/ui/chips';
-import { IconButton } from '@/components/ui/icon-button';
-import { PlusIcon } from '@/components/ui/icons';
 import { Sheet } from '@/components/ui/sheet';
+import { Stepper } from '@/components/ui/stepper';
 import { Text } from '@/components/ui/text';
 import { type CartLine, cartTotal, formatPrice, MAX_QUANTITY, PRODUCTS } from '@/lib/store';
 
@@ -22,10 +20,9 @@ const lineKey = ({ productId, size }: CartLine) => `${productId}-${size}`;
 const findProduct = (line: CartLine) => PRODUCTS.find(({ id }) => id === line.productId);
 
 export default function Cart() {
-  const { cart } = useStore();
+  const cart = useCart();
   const insets = useSafeAreaInsets();
   const [edited, setEdited] = useState<CartLine | null>(null);
-  const [checkingOut, setCheckingOut] = useState(false);
 
   return (
     <View className="flex-1 bg-background bg-linear-to-br from-background to-background-end">
@@ -74,14 +71,13 @@ export default function Cart() {
         style={{ paddingBottom: insets.bottom + 20 }}
       >
         {cart.length > 0 ? (
-          <Button onPress={() => setCheckingOut(true)}>Proceed to Checkout</Button>
+          <Button onPress={() => router.push('/checkout')}>Proceed to Checkout</Button>
         ) : (
           <Button onPress={() => router.dismissTo('/store')}>Go to the store</Button>
         )}
       </View>
 
       <LineSheet line={edited} onChange={setEdited} />
-      <MissingPage onClose={() => setCheckingOut(false)} page={checkingOut ? 'Checkout' : null} />
     </View>
   );
 }
@@ -90,7 +86,7 @@ type LineSheetProps = { line: CartLine | null; onChange: (line: CartLine | null)
 
 /** Changes one row of the cart. The design has no way to do this. */
 function LineSheet({ line, onChange }: LineSheetProps) {
-  const { cart, changeQuantity, changeSize, remove } = useStore();
+  const cart = useCart();
   // Keeps the row on the sheet while it slides away.
   const [shown, setShown] = useState(line);
   if (line && line !== shown) setShown(line);
@@ -112,34 +108,17 @@ function LineSheet({ line, onChange }: LineSheetProps) {
           <Text variant="title">{product.name}</Text>
           <View className="flex-row items-center justify-between">
             <Text>Quantity</Text>
-            <View className="flex-row items-center gap-5">
-              <IconButton
-                accessibilityLabel="One less"
-                disabled={quantity === 1}
-                icon={MinusIcon}
-                onPress={() => changeQuantity(shown, quantity - 1)}
-                size="sm"
-              />
-              <Text
-                accessibilityLiveRegion="polite"
-                className="min-w-7 text-center"
-                variant="title"
-              >
-                {quantity}
-              </Text>
-              <IconButton
-                accessibilityLabel="One more"
-                disabled={quantity === MAX_QUANTITY}
-                icon={PlusIcon}
-                onPress={() => changeQuantity(shown, quantity + 1)}
-                size="sm"
-              />
-            </View>
+            <Stepper
+              max={MAX_QUANTITY}
+              min={1}
+              onValueChange={(value) => cartActions.changeQuantity(shown, value)}
+              value={quantity}
+            />
           </View>
           <Chips
             accessibilityLabel="Size"
             onValueChange={(size) => {
-              changeSize(shown, size);
+              cartActions.changeSize(shown, size);
               onChange({ ...shown, size });
             }}
             options={sizeOptions(product)}
@@ -149,7 +128,7 @@ function LineSheet({ line, onChange }: LineSheetProps) {
             <Button onPress={() => onChange(null)}>Done</Button>
             <Button
               onPress={() => {
-                remove(shown);
+                cartActions.remove(shown);
                 onChange(null);
               }}
               variant="ghost"

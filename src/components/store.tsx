@@ -1,5 +1,4 @@
-import { createContext, type ReactNode, use, useMemo, useState } from 'react';
-
+import { updateTable, useTable } from '@/db/database';
 import {
   addToCart,
   type CartLine,
@@ -9,50 +8,20 @@ import {
   toggle,
 } from '@/lib/store';
 
-type Store = {
-  cart: CartLine[];
-  add: (productId: string, size: string) => void;
-  remove: (line: CartLine) => void;
-  changeQuantity: (line: CartLine, quantity: number) => void;
-  changeSize: (line: CartLine, size: string) => void;
-  /** Ids of the liked products. */
-  likes: string[];
-  toggleLike: (productId: string) => void;
+const changeCart = (change: (cart: CartLine[]) => CartLine[]) => updateTable('cart', change);
+
+export const cartActions = {
+  add: (productId: string, size: string) => changeCart((cart) => addToCart(cart, productId, size)),
+  remove: (line: CartLine) => changeCart((cart) => removeFromCart(cart, line)),
+  changeQuantity: (line: CartLine, quantity: number) =>
+    changeCart((cart) => setQuantity(cart, line, quantity)),
+  changeSize: (line: CartLine, size: string) => changeCart((cart) => setSize(cart, line, size)),
 };
 
-/** Something to look at the first time the cart and the likes open. */
-const FIRST_CART: CartLine[] = [
-  { productId: 'red-hoodie', size: 'M', quantity: 1 },
-  { productId: 'mint-hoodie', size: 'M', quantity: 1 },
-];
-const FIRST_LIKES = ['pink-hoodie', 'red-hoodie'];
+export const useCart = () => useTable('cart');
 
-const StoreContext = createContext<Store | null>(null);
+/** The ids of the liked products. */
+export const useLikes = () => useTable('likedProducts');
 
-/** The cart and the liked products. Forgotten when the app closes. */
-export function StoreProvider({ children }: { children: ReactNode }) {
-  const [cart, setCart] = useState(FIRST_CART);
-  const [likes, setLikes] = useState(FIRST_LIKES);
-
-  const store = useMemo<Store>(
-    () => ({
-      cart,
-      add: (productId, size) => setCart((current) => addToCart(current, productId, size)),
-      remove: (line) => setCart((current) => removeFromCart(current, line)),
-      changeQuantity: (line, quantity) =>
-        setCart((current) => setQuantity(current, line, quantity)),
-      changeSize: (line, size) => setCart((current) => setSize(current, line, size)),
-      likes,
-      toggleLike: (productId) => setLikes((current) => toggle(current, productId)),
-    }),
-    [cart, likes],
-  );
-
-  return <StoreContext value={store}>{children}</StoreContext>;
-}
-
-export function useStore() {
-  const store = use(StoreContext);
-  if (!store) throw new Error('useStore needs a StoreProvider above it.');
-  return store;
-}
+export const toggleLike = (productId: string) =>
+  updateTable('likedProducts', (likes) => toggle(likes, productId));

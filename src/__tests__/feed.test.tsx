@@ -1,12 +1,15 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 
+import { signInAs } from '@/db/actions';
+
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 const press = (name: string | RegExp) => fireEvent.press(button(name));
 const pass = (ms: number) => act(async () => jest.advanceTimersByTime(ms));
 
 beforeEach(() => {
-  jest.useFakeTimers();
+  jest.useFakeTimers({ now: new Date(2026, 3, 20, 16, 20) });
+  signInAs('sam');
 });
 
 test('the feed: closing the message, likes and opening a story', async () => {
@@ -17,7 +20,8 @@ test('the feed: closing the message, likes and opening a story', async () => {
 
   await press('42 likes');
   expect(button('43 likes')).toBeSelected();
-  expect(button('18 likes')).not.toBeSelected();
+  // Liked before, in the mock data.
+  expect(button('19 likes')).toBeSelected();
   await press('43 likes');
   expect(button('42 likes')).not.toBeSelected();
 
@@ -31,13 +35,17 @@ test('the feed: closing the message, likes and opening a story', async () => {
 test('the map: cancelling every booking', async () => {
   await renderRouter('./src/app', { initialUrl: '/feed/map' });
 
-  for (const title of ['Booked for 8 PM', 'Booked for Sunday', 'Booked for 12 May']) {
+  for (const title of ['Exhibition', 'Canyon walk', 'Concert at the lake']) {
     await press(`More about ${title}`);
     await press('Cancel this booking');
     await pass(500);
     expect(screen.queryByRole('button', { name: `More about ${title}` })).toBeNull();
   }
   expect(screen.getByText('Nothing booked')).toBeOnTheScreen();
+
+  await press('Open the map');
+  await press('Book a table for tonight');
+  expect(screen.getByText('Booked for 9 PM')).toBeOnTheScreen();
 });
 
 test('posts: writing a comment', async () => {
@@ -53,6 +61,12 @@ test('posts: writing a comment', async () => {
   await fireEvent(field, 'submitEditing');
   expect(field).toHaveDisplayValue('');
   expect(button('1 Comment')).toBeOnTheScreen();
+
+  // A picture can be sent without a text.
+  await fireEvent.press(screen.getAllByRole('button', { name: 'Attach a picture' })[2] as never);
+  await press('Canyon');
+  await pass(500);
+  expect(screen.getAllByRole('button', { name: '1 Comment' })).toHaveLength(2);
 
   await press('4 Comments');
   expect(screen.getByText('See you there')).toBeOnTheScreen();

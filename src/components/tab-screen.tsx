@@ -4,10 +4,10 @@ import { Keyboard, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BagIcon, BellIcon, HeartIcon, HomeIcon, MessageIcon } from '@/components/app-icons';
-import { MissingPage } from '@/components/missing-page';
-import { useStore } from '@/components/store';
+import { useCart } from '@/components/store';
 import { TabBar, type TabBarItem } from '@/components/ui/tab-bar';
 import { cartCount } from '@/lib/store';
+import { cn } from '@/lib/utils';
 
 type Tab = 'likes' | 'home' | 'contacts' | 'notifications' | 'cart';
 
@@ -52,18 +52,25 @@ type TabScreenProps = {
   tabs?: Tab[];
   /** `circle` puts the current tab in a green circle. */
   variant?: 'plain' | 'circle';
+  /** Another background, for a screen with a coloured top. */
+  backgroundClassName?: string;
   children: ReactNode;
 };
 
 /** A screen with the tab bar on top of its content. */
-export function TabScreen({ children, tab, tabs = DEFAULT_TABS, variant }: TabScreenProps) {
-  const { cart } = useStore();
-  const [missing, setMissing] = useState<string | null>(null);
+export function TabScreen({
+  backgroundClassName,
+  children,
+  tab,
+  tabs = DEFAULT_TABS,
+  variant,
+}: TabScreenProps) {
+  const cart = useCart();
   const keyboardOpen = useKeyboardOpen();
   const count = cartCount(cart);
 
   const openTab = (value: Tab) => {
-    // Home is the list of screens, so it also works from the screens it leads to.
+    // Home is one page, so it also works from the pages it leads to.
     if (value === 'home') router.dismissTo('/');
     else if (value === tab) return;
     // These go back to a screen that is still open, or replace this one, so they never pile up.
@@ -71,11 +78,16 @@ export function TabScreen({ children, tab, tabs = DEFAULT_TABS, variant }: TabSc
     else if (value === 'contacts') router.dismissTo('/contacts');
     // On top of this screen, because Back is the only way out of the cart.
     else if (value === 'cart') router.push('/store/cart');
-    else setMissing(TABS[value].label);
+    else router.dismissTo('/notifications');
   };
 
   return (
-    <View className="flex-1 bg-background bg-linear-to-br from-background to-background-end">
+    <View
+      className={cn(
+        'flex-1 bg-background bg-linear-to-br from-background to-background-end',
+        backgroundClassName,
+      )}
+    >
       <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }}>
         {children}
       </SafeAreaView>
@@ -95,7 +107,6 @@ export function TabScreen({ children, tab, tabs = DEFAULT_TABS, variant }: TabSc
           variant={variant}
         />
       )}
-      <MissingPage onClose={() => setMissing(null)} page={missing} />
     </View>
   );
 }

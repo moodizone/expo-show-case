@@ -6,8 +6,6 @@ const person = (firstName: string, lastName: string): Contact => ({
   lastName,
   emoji: '',
   tone: 'coral',
-  message: '',
-  time: '',
 });
 
 const people = [person('Sara', 'Ahmadi'), person('Ben', 'Wu'), person('Émile', 'Novak')];

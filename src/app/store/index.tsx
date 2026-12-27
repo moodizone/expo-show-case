@@ -5,7 +5,7 @@ import { ScrollView, View } from 'react-native';
 import { ProductArt } from '@/components/product-art';
 import { ProductGrid } from '@/components/product-grid';
 import { ProductSheet } from '@/components/product-sheet';
-import { useStore } from '@/components/store';
+import { toggleLike, useLikes } from '@/components/store';
 import { TabScreen, useTabBarSpace } from '@/components/tab-screen';
 import { Button } from '@/components/ui/button';
 import { type ChipOption, Chips } from '@/components/ui/chips';
@@ -20,7 +20,7 @@ const CATEGORIES: ChipOption<Category>[] = [
 ];
 
 export default function Store() {
-  const { likes, toggleLike } = useStore();
+  const likes = useLikes();
   const [category, setCategory] = useState<Category>('hot');
   const [product, setProduct] = useState<Product | null>(null);
   const tabBarSpace = useTabBarSpace();

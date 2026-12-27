@@ -7,6 +7,7 @@ import { TabScreen, useTabBarSpace } from '@/components/tab-screen';
 import { Carousel } from '@/components/ui/carousel';
 import { HeroCard } from '@/components/ui/hero-card';
 import { Text } from '@/components/ui/text';
+import { isRightToLeft } from '@/lib/direction';
 
 const WALKS: {
   place: string;
@@ -53,6 +54,7 @@ export default function FullScreenCards() {
           Walks
         </Text>
         <Carousel
+          rtl={isRightToLeft()}
           accessibilityLabel="Walks"
           className="pb-8"
           data={WALKS}

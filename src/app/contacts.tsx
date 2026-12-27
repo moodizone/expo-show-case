@@ -1,15 +1,16 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, Keyboard, Pressable, View } from 'react-native';
 
 import { MicIcon, PaperclipIcon } from '@/components/app-icons';
-import { MissingPage } from '@/components/missing-page';
 import { TabScreen, useTabBarSpace } from '@/components/tab-screen';
 import { Avatar } from '@/components/ui/avatar';
 import { ContactRow } from '@/components/ui/contact-row';
 import { SearchBar } from '@/components/ui/search-bar';
 import { Sheet } from '@/components/ui/sheet';
 import { Text } from '@/components/ui/text';
-import { CONTACTS, type ContactSort, fullName, selectContacts } from '@/lib/contacts';
+import { useTable } from '@/db/database';
+import { CONTACTS, type ContactSort, fullName, selectContacts, toChats } from '@/lib/contacts';
 
 const KIND_ICONS = { voice: MicIcon, attachment: PaperclipIcon };
 
@@ -23,7 +24,7 @@ export default function Contacts() {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<ContactSort>('none');
   const [sorting, setSorting] = useState(false);
-  const [missing, setMissing] = useState<string | null>(null);
+  const chats = toChats(CONTACTS, useTable('messages'));
   const tabBarSpace = useTabBarSpace();
 
   return (
@@ -42,7 +43,7 @@ export default function Contacts() {
       />
       <FlatList
         contentContainerStyle={{ paddingBottom: tabBarSpace }}
-        data={selectContacts(CONTACTS, query, sort)}
+        data={selectContacts(chats, query, sort)}
         keyboardDismissMode="on-drag"
         // The first tap on a row counts, instead of only closing the keyboard.
         keyboardShouldPersistTaps="handled"
@@ -58,7 +59,7 @@ export default function Contacts() {
             name={fullName(item)}
             onPress={() => {
               Keyboard.dismiss();
-              setMissing(`Chat with ${item.firstName}`);
+              router.push(`/chat/${item.id}`);
             }}
             seen={item.seen}
             separator
@@ -91,7 +92,6 @@ export default function Contacts() {
           ))}
         </View>
       </Sheet>
-      <MissingPage onClose={() => setMissing(null)} page={missing} />
     </TabScreen>
   );
 }
