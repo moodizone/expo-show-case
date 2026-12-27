@@ -1,111 +1,49 @@
-# 📱 Expo Showcase App
+# Expo showcase
 
-A feature-rich showcase app built with **React Native**, **Expo Router**, and **TypeScript**.  
-This project demonstrates my skills across a wide spectrum of mobile development — from animations and permissions to maps, audio, and real-world device integration.
+An Expo app that builds the screens of the Marvie design with
+[`marvie-ui-kit`](https://github.com/moodizone/marvie-ui-kit), a set of React Native components that are
+copied into the app as source code, like shadcn/ui.
 
----
+> **Status: being rebuilt.** Onboarding and the 8 sign-in and sign-up screens are done. The contacts,
+> audio and statistics screens of the 2025 version are in this repository's history and will come back.
+> Tested on Android; not yet on iOS.
 
-## ✨ UI Kit Inspiration
+## Screens
 
-The design is based on the beautiful [Marvie✨ iOS UI Kit - Dark Theme](https://www.figma.com/community/file/827876058453173134) from Figma Community:
+| Area       | Screens                                                            |
+| ---------- | ------------------------------------------------------------------ |
+| Onboarding | Three slides                                                       |
+| Auth       | Sign in, name, password, phone, SMS, code, Face ID, Face ID prompt |
 
-> _"Marvie✨ is your top-notch multipurpose UI kit with bright and friendly colors. Full-featured and handy. Trendy and eye-catching. Created with care of designers and users."_
+There is no server. The SMS always brings the code 0349, the face scan always succeeds, any username
+and password sign you in, and everything is forgotten when the app closes.
 
----
+## Run it
 
-## ✨ Features
+Use Node 24 (`nvm use`), [Bun](https://bun.sh) and Expo Go for SDK 58.
 
-- 📞 Contact access with filtering & sorting
-- 🎙️ Audio record/playback and waveform
-- 🎨 Dynamic theming (dark/light mode)
-- 🧭 Navigation via Expo Router
-- 🚀 Optimized list rendering with FlatList
-- ✅ Form handling with React Hook Form + Zod/Yup
-- 📊 Custom charts using Skia
-- 🔍 Debounced search input
-- 🎯 Error boundaries and graceful fallbacks
-- 🔌 Modular architecture for scalability
-
----
-
-## 📚 Tech Stack
-
-- React Native + Expo
-- Expo Router
-- React Query
-- React Hook Form
-- Zod / Yup
-- TailwindCSS (via NativeWind)
-- React Native Skia
-- D3 for data processing
-- TypeScript
-- Jest & Testing Library
-
----
-
-## 🔧 Setup
-
-```bash
-git clone https://github.com/your-username/expo-show-case.git
-cd expo-show-case
-yarn install
-yarn start
+```sh
+bun install
+bun start
+bun run typecheck && bun run lint && bun run test
 ```
 
-> Make sure you have Expo CLI installed: `npm install -g expo-cli`
+## How it is built
 
----
+- [Expo](https://expo.dev) SDK 58 and Expo Router: files in `src/app` are routes.
+- [Uniwind](https://uniwind.dev) with Tailwind 4 for styling, light and dark.
+- React Hook Form with Zod. Each sign-up screen checks its own fields.
 
-## 📦 Packages Used
+`src/components/ui` and part of `src/lib` come from the kit. Do not edit them here: change the kit,
+then reinstall. Until the kit is published, that needs `bun run registry:serve` in the kit's folder.
 
-This project uses the following key dependencies:
-
-- `expo-router`
-- `@tanstack/react-query`
-- `react-hook-form`
-- `zod`
-- `nativewind` (Tailwind in RN)
-- `@shopify/react-native-skia`
-- `expo-contacts`, `expo-splash-screen`, `expo-image`, etc.
-
----
-
-## 🧪 Testing
-
-```bash
-yarn test
+```sh
+bunx shadcn@4.24.1 add @marvie/field --overwrite
 ```
 
----
+## Credits
 
-## 📁 Project Scripts
-
-| Script          | Description                           |
-| --------------- | ------------------------------------- |
-| `start`         | Start Expo development server         |
-| `android`       | Run on Android emulator/device        |
-| `ios`           | Run on iOS simulator                  |
-| `web`           | Run web version                       |
-| `test`          | Run all Jest tests                    |
-| `lint`          | Run ESLint on the project files       |
-| `reset-project` | Clean cache & rebuild (custom script) |
-
----
-
-## 🛠️ Status
-
-This project is **in progress**, with active feature development, design refinement, and performance optimization underway.
-
-> Feel free to fork or explore the code if you're interested in scalable React Native app architecture!
-
----
-
-## 🧑‍💻 Author
-
-Made with 💙 by **Moodi**
-
----
-
-## 📜 License
-
-This project is licensed under the MIT License.
+Code: MIT. Design adapted from
+[Marvie iOS UI Kit](https://www.figma.com/community/file/827876058453173134) by Toma Li,
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The onboarding pictures and the Face ID
+icons were drawn for this app.

@@ -1,81 +1,67 @@
-import * as React from "react";
-import { Href, Link, Redirect } from "expo-router";
-import { useColorScheme } from "nativewind";
-import { Text, View } from "react-native";
+import { type Href, router } from 'expo-router';
+import { Pressable, View } from 'react-native';
+import { Uniwind, useUniwind } from 'uniwind';
 
-import { ROUTES } from "@/routes";
-import ScreenProvider from "@/components/hoc/ScreenProvider";
-import { FontAwesome6 } from "@expo/vector-icons";
+import { Screen } from '@/components/screen';
+import { useSession } from '@/components/session';
+import { Button } from '@/components/ui/button';
+import { ArrowIcon } from '@/components/ui/icons';
+import { Switch } from '@/components/ui/switch';
+import { Text } from '@/components/ui/text';
 
-const routes = [
-  {
-    url: ROUTES.hi,
-    label: "Hi",
-    icon: "message",
-  },
-  {
-    url: "404",
-    label: "404",
-    icon: "explosion",
-  },
-  {
-    url: ROUTES.login,
-    label: "Login",
-    icon: "arrow-right-to-bracket",
-  },
-  {
-    url: ROUTES.register.root,
-    label: "Register",
-    icon: "user-plus",
-  },
-  {
-    url: ROUTES.onboarding,
-    label: "Onboarding",
-    icon: "signs-post",
-  },
-  {
-    url: ROUTES.statistics,
-    label: "Statistics",
-    icon: "chart-column",
-  },
-  {
-    url: ROUTES.contacts.root,
-    label: "Contacts",
-    icon: "contact-card",
-  },
-  {
-    url: ROUTES.audioRecording,
-    label: "Audio recording",
-    icon: "microphone",
-  },
+const SCREENS: { title: string; href: Href }[] = [
+  { title: 'Onboarding', href: '/onboarding' },
+  { title: 'Sign in', href: '/sign-in' },
+  { title: 'Sign up: name', href: '/sign-up' },
+  { title: 'Sign up: password', href: '/sign-up/password' },
+  { title: 'Sign up: phone and code', href: '/sign-up/phone' },
+  { title: 'Sign up: Face ID', href: '/sign-up/face-id' },
 ];
 
-function Home() {
-  const { colorScheme } = useColorScheme();
-  // return <Redirect href={ROUTES.contacts.root} />;
-  const iconColor = colorScheme === "dark" ? "#899A96" : "#96A7AF";
+/** Not part of the design: a list to open every screen from. */
+export default function Home() {
+  const { theme } = useUniwind();
+  const { setUser, user } = useSession();
+
   return (
-    <ScreenProvider>
-      <View className="px-[30px] mt-6 flex-wrap flex-row gap-2">
-        {routes.map((r) => (
-          <Link
-            href={r.url as Href}
-            key={r.url}
-            className="flex-grow rounded-[12px] border-[1px] border-gray-300 dark:border-gray-200 w-[45%]"
-          >
-            <View className="flex-row gap-x-2 items-center p-4">
-              <View className="w-[28px]">
-                <FontAwesome6 name={r.icon} size={20} color={iconColor} />
-              </View>
-              <Text className="text-[16px] font-regular leading-[20px] text-gray-300 dark:text-gray-200">
-                {r.label}
-              </Text>
-            </View>
-          </Link>
-        ))}
+    <Screen>
+      <View className="gap-8 px-8 pt-10">
+        <View>
+          <Text variant="display">Marvie</Text>
+          <Text className="mt-2" variant="subtitle">
+            {user ? `Signed in as ${user}` : 'Showcase app'}
+          </Text>
+        </View>
+
+        <View className="flex-row items-center justify-between">
+          <Text>Dark theme</Text>
+          <Switch
+            accessibilityLabel="Dark theme"
+            checked={theme === 'dark'}
+            onCheckedChange={(dark) => Uniwind.setTheme(dark ? 'dark' : 'light')}
+          />
+        </View>
+
+        <View className="gap-3">
+          {SCREENS.map(({ href, title }) => (
+            <Pressable
+              accessibilityRole="link"
+              className="min-h-14 flex-row items-center justify-between rounded-lg bg-muted px-4 active:opacity-80"
+              key={title}
+              onPress={() => router.push(href)}
+            >
+              <Text className="shrink">{title}</Text>
+              <ArrowIcon color="--color-muted-foreground" size={20} />
+            </Pressable>
+          ))}
+        </View>
+
+        {user ? (
+          <Button onPress={() => setUser(null)} variant="secondary">
+            Sign out
+          </Button>
+        ) : null}
       </View>
-    </ScreenProvider>
+    </Screen>
   );
 }
-
-export default Home;

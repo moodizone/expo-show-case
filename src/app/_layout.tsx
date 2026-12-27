@@ -1,52 +1,26 @@
-import * as React from "react";
-import { Slot } from "expo-router";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import * as SplashScreen from "expo-splash-screen";
-import { useFonts } from "expo-font";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import '../global.css';
 
-import "../../global.css";
-import AuthProvider from "@/components/hoc/AuthProvider";
-import { ThemeProvider } from "@/components/hoc/ThemeProvider";
-import thin from "../../assets/fonts/SF-Pro-Display-Thin.otf";
-import regular from "../../assets/fonts/SF-Pro-Display-Regular.otf";
-import semibold from "../../assets/fonts/SF-Pro-Display-Semibold.otf";
-import bold from "../../assets/fonts/SF-Pro-Display-Bold.otf";
-import heavy from "../../assets/fonts/SF-Pro-Display-Heavy.otf";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useUniwind } from 'uniwind';
 
-SplashScreen.preventAutoHideAsync();
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: { throwOnError: false, retry: false },
-  },
-});
+import { SessionProvider } from '@/components/session';
+import { useThemeColors } from '@/lib/use-theme-color';
 
 export default function RootLayout() {
-  const [fontLoaded, fontErrors] = useFonts({
-    thin,
-    regular,
-    semibold,
-    bold,
-    heavy,
-  });
-
-  if (!fontLoaded && !fontErrors) {
-    return null;
-  }
+  const { theme } = useUniwind();
+  const [backgroundColor] = useThemeColors(['--color-background']);
 
   return (
-    <QueryClientProvider client={queryClient}>
+    <GestureHandlerRootView>
       <SafeAreaProvider>
-        <ThemeProvider>
-          <AuthProvider>
-            <GestureHandlerRootView>
-              <Slot />
-            </GestureHandlerRootView>
-          </AuthProvider>
-        </ThemeProvider>
+        <SessionProvider>
+          <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor } }} />
+        </SessionProvider>
       </SafeAreaProvider>
-    </QueryClientProvider>
+    </GestureHandlerRootView>
   );
 }

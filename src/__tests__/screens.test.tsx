@@ -1,0 +1,102 @@
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
+import { renderRouter } from 'expo-router/testing-library';
+
+const type = (label: string, text: string) =>
+  fireEvent.changeText(screen.getByLabelText(label), text);
+const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
+/** The screen behind the sheet has a Next button too. */
+const pressNextInSheet = () =>
+  fireEvent.press(
+    within(screen.getByLabelText('Enter the code')).getByRole('button', { name: 'Next' }),
+  );
+const pass = (ms: number) => act(async () => jest.advanceTimersByTime(ms));
+
+beforeEach(() => {
+  jest.useFakeTimers();
+});
+
+test('signing up from the name to the home screen', async () => {
+  await renderRouter('./src/app', { initialUrl: '/sign-up' });
+
+  // Nothing filled in: stays here and says why.
+  await press('Next');
+  expect(await screen.findAllByText('Use at least 3 characters.')).toHaveLength(2);
+  expect(screen).toHavePathname('/sign-up');
+
+  await type('Your full name', 'Sam Lee');
+  await type('Username', 'sam');
+  await press('Next');
+  await waitFor(() => expect(screen).toHavePathname('/sign-up/password'));
+  expect(screen.getByText('Sam Lee')).toBeOnTheScreen();
+
+  await type('Create password', 'longenough1');
+  await type('Repeat your password', 'longenough2');
+  await press('Next');
+  expect(await screen.findByText('The passwords are not the same.')).toBeOnTheScreen();
+  await type('Repeat your password', 'longenough1');
+  await press('Next');
+  await waitFor(() => expect(screen).toHavePathname('/sign-up/phone'));
+
+  await type('Phone number', '20 666 13 13');
+  await press('Next');
+  await waitFor(() => expect(screen.getByLabelText('Verification code')).toBeOnTheScreen());
+
+  // The "SMS" takes a moment to arrive.
+  expect(screen.queryByRole('button', { name: 'Paste 0349 from SMS' })).toBeNull();
+  await pass(1600);
+  expect(screen.getByRole('button', { name: 'Paste 0349 from SMS' })).toBeOnTheScreen();
+
+  // A wrong code.
+  await type('Verification code', '1111');
+  await pressNextInSheet();
+  await pass(500);
+  expect(screen.getByText('That code is not right. Please try again.')).toBeOnTheScreen();
+
+  await type('Verification code', '');
+  await press('Paste 0349 from SMS');
+  await pressNextInSheet();
+  await pass(500);
+  await waitFor(() => expect(screen).toHavePathname('/sign-up/face-id'));
+
+  await press('Next');
+  await pass(2000);
+  await waitFor(() => expect(screen).toHavePathname('/'));
+  expect(screen.getByText('Signed in as Sam Lee')).toBeOnTheScreen();
+});
+
+test('closing the Face ID prompt cancels the scan', async () => {
+  await renderRouter('./src/app', { initialUrl: '/sign-up/face-id' });
+
+  await press('Scan your face');
+  await pass(500);
+  await press('Close');
+  await pass(3000);
+  expect(screen).toHavePathname('/sign-up/face-id');
+
+  await press('Skip Face ID');
+  await waitFor(() => expect(screen).toHavePathname('/'));
+});
+
+test('signing in', async () => {
+  await renderRouter('./src/app', { initialUrl: '/sign-in' });
+
+  await press('Sign in');
+  expect(await screen.findByText('Enter your username.')).toBeOnTheScreen();
+
+  await type('Username', 'austin');
+  await type('Password', 'anything');
+  await press('Sign in');
+  await pass(700);
+  await waitFor(() => expect(screen).toHavePathname('/'));
+  expect(screen.getByText('Signed in as austin')).toBeOnTheScreen();
+});
+
+test('onboarding ends at sign in', async () => {
+  await renderRouter('./src/app', { initialUrl: '/onboarding' });
+
+  await press('Next');
+  await press('Next');
+  expect(screen).toHavePathname('/onboarding');
+  await press('Next');
+  await waitFor(() => expect(screen).toHavePathname('/sign-in'));
+});
