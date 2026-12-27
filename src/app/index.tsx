@@ -16,6 +16,9 @@ const SCREENS: { title: string; href: Href }[] = [
   { title: 'Sign up: password', href: '/sign-up/password' },
   { title: 'Sign up: phone and code', href: '/sign-up/phone' },
   { title: 'Sign up: Face ID', href: '/sign-up/face-id' },
+  { title: 'Side menu', href: '/menu' },
+  { title: 'Contacts', href: '/contacts' },
+  { title: 'Settings', href: '/settings' },
 ];
 
 /** Not part of the design: a list to open every screen from. */

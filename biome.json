@@ -10,6 +10,7 @@
       "**",
       "!src/components/ui",
       "!src/lib/marvie-theme.css",
+      "!src/lib/use-android-back.ts",
       "!src/lib/use-theme-color.ts",
       "!src/lib/utils.ts"
     ]

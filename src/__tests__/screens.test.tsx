@@ -100,3 +100,51 @@ test('onboarding ends at sign in', async () => {
   await press('Next');
   await waitFor(() => expect(screen).toHavePathname('/sign-in'));
 });
+
+test('searching and sorting contacts', async () => {
+  await renderRouter('./src/app', { initialUrl: '/contacts' });
+  const firstRow = () => screen.getAllByRole('button', { name: /, / })[0];
+
+  expect(firstRow()).toHaveAccessibleName(
+    'Alice Smith, Great. I will have a look, 4:20 PM, 3 unread',
+  );
+
+  await press('Sort');
+  await fireEvent.press(screen.getByRole('radio', { name: 'Sort by last name' }));
+  expect(firstRow()).toHaveAccessibleName(/^Sara Ahmadi/);
+
+  await type('Search', 'be');
+  expect(firstRow()).toHaveAccessibleName(/^Ben Okafor/);
+
+  await type('Search', 'nobody');
+  expect(screen.getByText('No contacts found')).toBeOnTheScreen();
+});
+
+test('the side menu opens other screens, or changes the page behind it', async () => {
+  await renderRouter('./src/app', { initialUrl: '/menu' });
+
+  await fireEvent.press(screen.getByRole('menuitem', { name: 'Payment' }));
+  await pass(500);
+  expect(screen.getByRole('header', { name: 'Payment' })).toBeOnTheScreen();
+
+  await press('Open the menu');
+  await fireEvent.press(screen.getByRole('menuitem', { name: 'Settings' }));
+  await waitFor(() => expect(screen).toHavePathname('/settings'));
+});
+
+test('settings can be switched, and lead back home', async () => {
+  await renderRouter('./src/app', { initialUrl: '/settings' });
+
+  const notifications = () => screen.getByRole('switch', { name: 'Notifications' });
+  expect(notifications()).not.toBeChecked();
+  await fireEvent.press(notifications());
+  expect(notifications()).toBeChecked();
+
+  await press('Bookmarks');
+  expect(screen.getByText('This page is not in the app yet.')).toBeOnTheScreen();
+
+  await press('OK');
+  await pass(500);
+  await fireEvent.press(screen.getByRole('tab', { name: 'Home' }));
+  await waitFor(() => expect(screen).toHavePathname('/'));
+});
