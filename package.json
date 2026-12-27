@@ -2,6 +2,7 @@
   "name": "expo-show-case",
   "version": "2.0.0",
   "private": true,
+  "license": "MIT",
   "main": "expo-router/entry",
   "packageManager": "bun@1.3.14",
   "engines": {
@@ -12,6 +13,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
+    "site:build": "BASE_URL=/expo-show-case expo export --platform web && cp dist/index.html dist/404.html",
     "typecheck": "uniwind generate-artifacts --css ./src/global.css --dts ./src/uniwind-types.d.ts && tsc --noEmit",
     "test": "jest",
     "lint": "biome check .",

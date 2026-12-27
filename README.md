@@ -4,24 +4,44 @@ An Expo app that builds the screens of the Marvie design with
 [`marvie-ui-kit`](https://github.com/moodizone/marvie-ui-kit), a set of React Native components that are
 copied into the app as source code, like shadcn/ui.
 
-> **Status: being rebuilt.** Onboarding, sign-in and sign-up, the side menu, contacts, settings, the
-> feed and the store are done. The audio and statistics screens of the 2025 version are in this repository's
-> history and will come back. Tested on Android; not yet on iOS.
+![Six screens of the app](docs/screens.png)
 
-## Screens
+> **Status: ready for a last check on a phone.** Onboarding, sign-in and sign-up, the side menu, contacts,
+> settings, the feed and the store were tested on an Android phone. The newer screens (statistics,
+> calendar, audio, orders, chat and the rest) were only tested in a browser so far, and nothing was
+> tested on iOS.
 
-| Area       | Screens                                                            |
-| ---------- | ------------------------------------------------------------------ |
-| Onboarding | Three slides                                                       |
-| Auth       | Sign in, name, password, phone, SMS, code, Face ID, Face ID prompt |
-| Feed       | Feed, map, posts, gallery, full-screen cards, courses              |
-| Store      | Home, gallery with filters and likes, cart                         |
-| Other      | Side menu, contacts, settings                                      |
+## A walk through the app
 
-There is no server. The SMS always brings the code 0349, the face scan always succeeds, any username
-and password sign you in, and everything is forgotten when the app closes. The contacts are made up: the
-app does not read the ones on your phone. The products, posts and places are made up too, courses play
-without sound, and the checkout button does not lead anywhere yet.
+1. The first start shows three slides, then signing in. Any username and password work.
+2. **Home** shows today's exercise and food, what is next in the calendar, and a way to every part.
+3. **Store**: pick a product and a size, go to the cart, check out, and follow the order. Its delivery day
+   appears in the calendar, and news about it in the notifications.
+4. **Contacts**: open a chat and write something. An answer comes after a moment. Voice messages open in
+   the audio editor, where you can crop, cut, undo, save, and send the result to someone else.
+5. **Statistics**: add exercise or a meal, and see the charts change.
+6. **Settings**: dark theme, right-to-left, a list of all screens, and a button to start over.
+
+| Area       | Screens                                                                       |
+| ---------- | ----------------------------------------------------------------------------- |
+| Start      | Onboarding, sign in, sign up in seven steps, home, side menu                  |
+| Feed       | Feed, map with bookings, posts, new post, gallery, full-screen cards, courses |
+| Store      | Home, products with filters and likes, cart, checkout, orders, order          |
+| Statistics | Overview, activity, steps, food, balance, nutrition, habits                   |
+| Tools      | Calendar, recordings, audio editor, reading list, article                     |
+| People     | Contacts, chat, invitations, notifications                                    |
+| Account    | Profile, settings, addresses, payment, bookmarks, rating                      |
+
+## What is real and what is not
+
+There is no server. Everything is kept on the device: in SQLite on phones, and in the browser's storage on
+the web. The app starts with made-up data around today's date, and what you change is still there the next
+time.
+
+- Passwords are never saved. The SMS always brings the code 0349, and the face scan always succeeds.
+- No money moves, and the app never asks for a card number. The card shown is made up.
+- The contacts are made up, and so are their answers. The app does not read the ones on your phone.
+- There is no sound: courses and recordings play silently.
 
 ## Run it
 
@@ -31,12 +51,15 @@ Use Node 24 (`nvm use`), [Bun](https://bun.sh) and Expo Go for SDK 58.
 bun install
 bun start
 bun run typecheck && bun run lint && bun run test
+bun run site:build       # the app as a website, in dist/
 ```
 
 ## How it is built
 
 - [Expo](https://expo.dev) SDK 58 and Expo Router: files in `src/app` are routes.
 - [Uniwind](https://uniwind.dev) with Tailwind 4 for styling, light and dark.
+- `src/db` is a small store with one saved row for each table. Screens read it with `useTable`, and all
+  changes that touch more than one table are in `src/db/actions.ts`.
 - React Hook Form with Zod. Each sign-up screen checks its own fields.
 
 `src/components/ui` and part of `src/lib` come from the kit. Do not edit them here: change the kit,
@@ -48,7 +71,7 @@ bunx shadcn@4.24.1 add @marvie/field --overwrite
 
 ## Credits
 
-Code: MIT. Design adapted from
+Code: [MIT](LICENSE). Design adapted from
 [Marvie iOS UI Kit](https://www.figma.com/community/file/827876058453173134) by Toma Li,
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). All pictures and icons were
 drawn for this app; the design's own photos, characters and brand names are not used.
