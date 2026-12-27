@@ -4,8 +4,8 @@ An Expo app that builds the screens of the Marvie design with
 [`marvie-ui-kit`](https://github.com/moodizone/marvie-ui-kit), a set of React Native components that are
 copied into the app as source code, like shadcn/ui.
 
-> **Status: being rebuilt.** Onboarding, the 8 sign-in and sign-up screens, the side menu, contacts
-> and settings are done. The audio and statistics screens of the 2025 version are in this repository's
+> **Status: being rebuilt.** Onboarding, sign-in and sign-up, the side menu, contacts, settings, the
+> feed and the store are done. The audio and statistics screens of the 2025 version are in this repository's
 > history and will come back. Tested on Android; not yet on iOS.
 
 ## Screens
@@ -14,11 +14,14 @@ copied into the app as source code, like shadcn/ui.
 | ---------- | ------------------------------------------------------------------ |
 | Onboarding | Three slides                                                       |
 | Auth       | Sign in, name, password, phone, SMS, code, Face ID, Face ID prompt |
+| Feed       | Feed, map, posts, gallery, full-screen cards, courses              |
+| Store      | Home, gallery with filters and likes, cart                         |
 | Other      | Side menu, contacts, settings                                      |
 
 There is no server. The SMS always brings the code 0349, the face scan always succeeds, any username
 and password sign you in, and everything is forgotten when the app closes. The contacts are made up: the
-app does not read the ones on your phone.
+app does not read the ones on your phone. The products, posts and places are made up too, courses play
+without sound, and the checkout button does not lead anywhere yet.
 
 ## Run it
 
@@ -47,5 +50,5 @@ bunx shadcn@4.24.1 add @marvie/field --overwrite
 
 Code: MIT. Design adapted from
 [Marvie iOS UI Kit](https://www.figma.com/community/file/827876058453173134) by Toma Li,
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The onboarding pictures and the icons
-were drawn for this app.
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). All pictures and icons were
+drawn for this app; the design's own photos, characters and brand names are not used.

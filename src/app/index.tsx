@@ -19,6 +19,15 @@ const SCREENS: { title: string; href: Href }[] = [
   { title: 'Side menu', href: '/menu' },
   { title: 'Contacts', href: '/contacts' },
   { title: 'Settings', href: '/settings' },
+  { title: 'Feed', href: '/feed' },
+  { title: 'Feed: map', href: '/feed/map' },
+  { title: 'Feed: posts', href: '/feed/posts' },
+  { title: 'Feed: gallery', href: '/feed/gallery' },
+  { title: 'Feed: full-screen cards', href: '/feed/cards' },
+  { title: 'Feed: courses', href: '/feed/courses' },
+  { title: 'Store', href: '/store' },
+  { title: 'Store: gallery', href: '/store/gallery' },
+  { title: 'Store: cart', href: '/store/cart' },
 ];
 
 /** Not part of the design: a list to open every screen from. */

@@ -120,12 +120,18 @@ test('searching and sorting contacts', async () => {
   expect(screen.getByText('No contacts found')).toBeOnTheScreen();
 });
 
-test('the side menu opens other screens, or changes the page behind it', async () => {
+test('the side menu opens other screens, and has the gallery behind it', async () => {
   await renderRouter('./src/app', { initialUrl: '/menu' });
 
   await fireEvent.press(screen.getByRole('menuitem', { name: 'Payment' }));
   await pass(500);
-  expect(screen.getByRole('header', { name: 'Payment' })).toBeOnTheScreen();
+  expect(screen.getByText('This page is not in the app yet.')).toBeOnTheScreen();
+  await press('OK');
+  await pass(500);
+
+  await fireEvent.press(screen.getByRole('radio', { name: 'Camping' }));
+  expect(screen.getByRole('button', { name: 'When you wake up' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Out in the sun' })).toBeNull();
 
   await press('Open the menu');
   await fireEvent.press(screen.getByRole('menuitem', { name: 'Settings' }));

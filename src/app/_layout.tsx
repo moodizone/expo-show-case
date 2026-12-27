@@ -7,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useUniwind } from 'uniwind';
 
 import { SessionProvider } from '@/components/session';
+import { StoreProvider } from '@/components/store';
 import { useThemeColors } from '@/lib/use-theme-color';
 
 export default function RootLayout() {
@@ -17,8 +18,10 @@ export default function RootLayout() {
     <GestureHandlerRootView>
       <SafeAreaProvider>
         <SessionProvider>
-          <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor } }} />
+          <StoreProvider>
+            <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor } }} />
+          </StoreProvider>
         </SessionProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

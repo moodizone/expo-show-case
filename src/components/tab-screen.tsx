@@ -3,17 +3,26 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { Keyboard, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { HeartIcon, HomeIcon, MessageIcon } from '@/components/app-icons';
+import { BagIcon, BellIcon, HeartIcon, HomeIcon, MessageIcon } from '@/components/app-icons';
 import { MissingPage } from '@/components/missing-page';
-import { TabBar } from '@/components/ui/tab-bar';
+import { useStore } from '@/components/store';
+import { TabBar, type TabBarItem } from '@/components/ui/tab-bar';
+import { cartCount } from '@/lib/store';
 
-const TABS = [
-  { value: 'likes', label: 'Likes', icon: HeartIcon },
-  { value: 'home', label: 'Home', icon: HomeIcon },
-  { value: 'contacts', label: 'Contacts', icon: MessageIcon },
-];
+type Tab = 'likes' | 'home' | 'contacts' | 'notifications' | 'cart';
 
-const PAGES: Record<string, Href> = { home: '/', contacts: '/contacts' };
+const TABS: Record<Tab, Omit<TabBarItem, 'value'>> = {
+  likes: { label: 'Likes', icon: HeartIcon },
+  home: { label: 'Home', icon: HomeIcon },
+  contacts: { label: 'Contacts', icon: MessageIcon },
+  notifications: { label: 'Notifications', icon: BellIcon },
+  cart: { label: 'Cart', icon: BagIcon },
+};
+
+const DEFAULT_TABS: Tab[] = ['likes', 'home', 'contacts'];
+
+/** Opens the products you liked. */
+const LIKES: Href = '/store/gallery?filter=liked';
 
 /** Space to leave at the end of a list, so its last row can scroll out from under the tab bar. */
 export function useTabBarSpace() {
@@ -37,21 +46,32 @@ function useKeyboardOpen() {
 }
 
 type TabScreenProps = {
-  /** The current tab, if this screen is one of them. */
-  tab?: 'contacts';
+  /** The current tab, if this screen belongs to one of them. */
+  tab?: Tab;
+  /** From start to end. */
+  tabs?: Tab[];
+  /** `circle` puts the current tab in a green circle. */
+  variant?: 'plain' | 'circle';
   children: ReactNode;
 };
 
 /** A screen with the tab bar on top of its content. */
-export function TabScreen({ children, tab }: TabScreenProps) {
+export function TabScreen({ children, tab, tabs = DEFAULT_TABS, variant }: TabScreenProps) {
+  const { cart } = useStore();
   const [missing, setMissing] = useState<string | null>(null);
   const keyboardOpen = useKeyboardOpen();
+  const count = cartCount(cart);
 
-  const openTab = (value: string) => {
-    if (value === tab) return;
-    const page = PAGES[value];
-    if (page) router.dismissTo(page);
-    else setMissing(TABS.find((item) => item.value === value)?.label ?? value);
+  const openTab = (value: Tab) => {
+    // Home is the list of screens, so it also works from the screens it leads to.
+    if (value === 'home') router.dismissTo('/');
+    else if (value === tab) return;
+    // These go back to a screen that is still open, or replace this one, so they never pile up.
+    else if (value === 'likes') router.dismissTo(LIKES);
+    else if (value === 'contacts') router.dismissTo('/contacts');
+    // On top of this screen, because Back is the only way out of the cart.
+    else if (value === 'cart') router.push('/store/cart');
+    else setMissing(TABS[value].label);
   };
 
   return (
@@ -62,9 +82,17 @@ export function TabScreen({ children, tab }: TabScreenProps) {
       {keyboardOpen ? null : (
         <TabBar
           className="absolute start-0 end-0 bottom-0"
-          items={TABS}
-          onValueChange={openTab}
+          items={tabs.map((value) => ({
+            ...TABS[value],
+            label:
+              value === 'cart'
+                ? `Cart, ${count} ${count === 1 ? 'item' : 'items'}`
+                : TABS[value].label,
+            value,
+          }))}
+          onValueChange={(value) => openTab(value as Tab)}
           value={tab ?? ''}
+          variant={variant}
         />
       )}
       <MissingPage onClose={() => setMissing(null)} page={missing} />
