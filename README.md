@@ -7,9 +7,9 @@ copied into the app as source code, like shadcn/ui.
 ![Six screens of the app](docs/screens.png)
 
 > **Status: ready for a last check on a phone.** Onboarding, sign-in and sign-up, the side menu, contacts,
-> settings, the feed and the store were tested on an Android phone. The newer screens (statistics,
-> calendar, audio, orders, chat and the rest) were only tested in a browser so far, and nothing was
-> tested on iOS.
+> settings, the feed and the store were tested on an Android phone, but not since they were connected to
+> the database. The newer screens (statistics, calendar, audio, orders, chat and the rest) were only tested
+> in a browser so far, and nothing was tested on iOS.
 
 ## A walk through the app
 
