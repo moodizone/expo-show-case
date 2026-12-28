@@ -30,6 +30,3 @@ Good places to start:
 - Real audio, camera, maps or push notifications. They need permissions and would hide what the app is about.
 - The Play Store or App Store. Anyone may publish a fork there under their own name.
 - Translations. The app shows a right-to-left layout with English text.
-
-[TODO.md](../TODO.md) is a list of ideas from 2025, from before the app was rebuilt. Much of it is done or no longer fits,
-and this page counts when they differ.
