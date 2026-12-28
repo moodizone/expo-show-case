@@ -1,111 +1,76 @@
-# 📱 Expo Showcase App
+# Expo showcase
 
-A feature-rich showcase app built with **React Native**, **Expo Router**, and **TypeScript**.  
-This project demonstrates my skills across a wide spectrum of mobile development — from animations and permissions to maps, audio, and real-world device integration.
+An Expo app that builds the screens of the Marvie design with
+[`marvie-ui-kit`](https://github.com/moodizone/marvie-ui-kit), a set of React Native components that are
+copied into the app as source code, like shadcn/ui.
 
----
+![Six screens of the app](docs/screens.png)
 
-## ✨ UI Kit Inspiration
+> **Status: tested on an Android phone in Expo Go**, in dark and light, and right to left. Not tested: iOS,
+> a release build, and a screen reader.
 
-The design is based on the beautiful [Marvie✨ iOS UI Kit - Dark Theme](https://www.figma.com/community/file/827876058453173134) from Figma Community:
+## A walk through the app
 
-> _"Marvie✨ is your top-notch multipurpose UI kit with bright and friendly colors. Full-featured and handy. Trendy and eye-catching. Created with care of designers and users."_
+1. The first start shows three slides, then signing in. Any username and password work.
+2. **Home** shows today's exercise and food, what is next in the calendar, and a way to every part.
+3. **Store**: pick a product and a size, go to the cart, check out, and follow the order. Its delivery day
+   appears in the calendar, and news about it in the notifications.
+4. **Contacts**: open a chat and write something. An answer comes after a moment. Voice messages open in
+   the audio editor, where you can crop, cut, undo, save, and send the result to someone else.
+5. **Statistics**: add exercise or a meal, and see the charts change.
+6. **Settings**: dark theme, right-to-left, a list of all screens, and a button to start over.
 
----
+| Area       | Screens                                                                       |
+| ---------- | ----------------------------------------------------------------------------- |
+| Start      | Onboarding, sign in, sign up in seven steps, home, side menu                  |
+| Feed       | Feed, map with bookings, posts, new post, gallery, full-screen cards, courses |
+| Store      | Home, products with filters and likes, cart, checkout, orders, order          |
+| Statistics | Overview, activity, steps, food, balance, nutrition, habits                   |
+| Tools      | Calendar, recordings, audio editor, reading list, article                     |
+| People     | Contacts, chat, invitations, notifications                                    |
+| Account    | Profile, settings, addresses, payment, bookmarks, rating                      |
 
-## ✨ Features
+## What is real and what is not
 
-- 📞 Contact access with filtering & sorting
-- 🎙️ Audio record/playback and waveform
-- 🎨 Dynamic theming (dark/light mode)
-- 🧭 Navigation via Expo Router
-- 🚀 Optimized list rendering with FlatList
-- ✅ Form handling with React Hook Form + Zod/Yup
-- 📊 Custom charts using Skia
-- 🔍 Debounced search input
-- 🎯 Error boundaries and graceful fallbacks
-- 🔌 Modular architecture for scalability
+There is no server. Everything is kept on the device: in SQLite on phones, and in the browser's storage on
+the web. The app starts with made-up data around today's date, and what you change is still there the next
+time.
 
----
+- Passwords are never saved. The SMS always brings the code 0349, and the face scan always succeeds.
+- No money moves, and the app never asks for a card number. The card shown is made up.
+- The contacts are made up, and so are their answers. The app does not read the ones on your phone.
+- There is no sound: courses and recordings play silently.
 
-## 📚 Tech Stack
+## Run it
 
-- React Native + Expo
-- Expo Router
-- React Query
-- React Hook Form
-- Zod / Yup
-- TailwindCSS (via NativeWind)
-- React Native Skia
-- D3 for data processing
-- TypeScript
-- Jest & Testing Library
+Use Node 24 (`nvm use`), [Bun](https://bun.sh) and Expo Go for SDK 58.
 
----
-
-## 🔧 Setup
-
-```bash
-git clone https://github.com/your-username/expo-show-case.git
-cd expo-show-case
-yarn install
-yarn start
+```sh
+bun install
+bun start
+bun run start:rtl        # right to left in Expo Go, where the switch in Settings cannot do it
+bun run typecheck && bun run lint && bun run test
+bun run site:build       # the app as a website, in dist/
 ```
 
-> Make sure you have Expo CLI installed: `npm install -g expo-cli`
+## How it is built
 
----
+- [Expo](https://expo.dev) SDK 58 and Expo Router: files in `src/app` are routes.
+- [Uniwind](https://uniwind.dev) with Tailwind 4 for styling, light and dark.
+- `src/db` is a small store with one saved row for each table. Screens read it with `useTable`, and all
+  changes that touch more than one table are in `src/db/actions.ts`.
+- React Hook Form with Zod. Each sign-up screen checks its own fields.
 
-## 📦 Packages Used
+`src/components/ui` and part of `src/lib` come from the kit. Do not edit them here: change the kit,
+publish it, then reinstall.
 
-This project uses the following key dependencies:
-
-- `expo-router`
-- `@tanstack/react-query`
-- `react-hook-form`
-- `zod`
-- `nativewind` (Tailwind in RN)
-- `@shopify/react-native-skia`
-- `expo-contacts`, `expo-splash-screen`, `expo-image`, etc.
-
----
-
-## 🧪 Testing
-
-```bash
-yarn test
+```sh
+bunx shadcn@4.24.1 add @marvie/field --overwrite
 ```
 
----
+## Credits
 
-## 📁 Project Scripts
-
-| Script          | Description                           |
-| --------------- | ------------------------------------- |
-| `start`         | Start Expo development server         |
-| `android`       | Run on Android emulator/device        |
-| `ios`           | Run on iOS simulator                  |
-| `web`           | Run web version                       |
-| `test`          | Run all Jest tests                    |
-| `lint`          | Run ESLint on the project files       |
-| `reset-project` | Clean cache & rebuild (custom script) |
-
----
-
-## 🛠️ Status
-
-This project is **in progress**, with active feature development, design refinement, and performance optimization underway.
-
-> Feel free to fork or explore the code if you're interested in scalable React Native app architecture!
-
----
-
-## 🧑‍💻 Author
-
-Made with 💙 by **Moodi**
-
----
-
-## 📜 License
-
-This project is licensed under the MIT License.
+Code: [MIT](LICENSE). Design adapted from
+[Marvie iOS UI Kit](https://www.figma.com/community/file/827876058453173134) by Toma Li,
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). All pictures and icons were
+drawn for this app; the design's own photos, characters and brand names are not used.
