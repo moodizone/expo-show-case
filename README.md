@@ -7,12 +7,14 @@ copied into the app as source code, like shadcn/ui.
 The design is by **[Toma Li](https://www.figma.com/@TomaLi)**, who shares the [Marvie iOS UI Kit](https://www.figma.com/community/file/827876058453173134)
 for free on Figma. This app turns that design into code.
 
-**[Try the app in your browser](https://moodizone.github.io/expo-show-case/)**
+**[Try the app in your browser](https://moodizone.github.io/expo-show-case/)** or
+**[download it for Android](https://github.com/moodizone/expo-show-case/releases/latest/download/expo-showcase.apk)**
+(53 MB). Android warns about apps from outside the Play Store, and asks you to allow it once.
 
 ![Six screens of the app](docs/screens.png)
 
-> **Status: tested on an Android phone in Expo Go**, in dark and light, and right to left. Not tested: iOS,
-> a release build, and a screen reader.
+> **Status: tested on an Android phone**, in dark and light, and right to left. Not tested: iOS and a
+> screen reader.
 
 ## A walk through the app
 
