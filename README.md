@@ -4,6 +4,8 @@ An Expo app that builds the screens of the Marvie design with
 [`marvie-ui-kit`](https://github.com/moodizone/marvie-ui-kit), a set of React Native components that are
 copied into the app as source code, like shadcn/ui.
 
+**[Try the app in your browser](https://moodizone.github.io/expo-show-case/)**
+
 ![Six screens of the app](docs/screens.png)
 
 > **Status: tested on an Android phone in Expo Go**, in dark and light, and right to left. Not tested: iOS,
