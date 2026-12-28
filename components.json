@@ -16,5 +16,5 @@
     "utils": "@/lib/utils",
     "hooks": "@/hooks"
   },
-  "registries": { "@marvie": "http://localhost:4874/r/{name}.json" }
+  "registries": { "@marvie": "https://moodizone.github.io/marvie-ui-kit/r/{name}.json" }
 }

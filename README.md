@@ -62,7 +62,7 @@ bun run site:build       # the app as a website, in dist/
 - React Hook Form with Zod. Each sign-up screen checks its own fields.
 
 `src/components/ui` and part of `src/lib` come from the kit. Do not edit them here: change the kit,
-then reinstall. Until the kit is published, that needs `bun run registry:serve` in the kit's folder.
+publish it, then reinstall.
 
 ```sh
 bunx shadcn@4.24.1 add @marvie/field --overwrite
