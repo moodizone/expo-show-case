@@ -6,10 +6,8 @@ copied into the app as source code, like shadcn/ui.
 
 ![Six screens of the app](docs/screens.png)
 
-> **Status: ready for a last check on a phone.** Onboarding, sign-in and sign-up, the side menu, contacts,
-> settings, the feed and the store were tested on an Android phone, but not since they were connected to
-> the database. The newer screens (statistics, calendar, audio, orders, chat and the rest) were only tested
-> in a browser so far, and nothing was tested on iOS.
+> **Status: tested on an Android phone in Expo Go**, in dark and light, and right to left. Not tested: iOS,
+> a release build, and a screen reader.
 
 ## A walk through the app
 
@@ -50,6 +48,7 @@ Use Node 24 (`nvm use`), [Bun](https://bun.sh) and Expo Go for SDK 58.
 ```sh
 bun install
 bun start
+bun run start:rtl        # right to left in Expo Go, where the switch in Settings cannot do it
 bun run typecheck && bun run lint && bun run test
 bun run site:build       # the app as a website, in dist/
 ```

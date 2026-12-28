@@ -1,8 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { SendIcon } from '@/components/app-icons';
 import { NotFound } from '@/components/not-found';
 import { Scene } from '@/components/scene';
@@ -21,6 +20,7 @@ import { useTable } from '@/db/database';
 import type { Message } from '@/db/types';
 import { CONTACTS, type Contact, fullName } from '@/lib/contacts';
 import { clock, dayKey, relativeDay } from '@/lib/dates';
+import { useBottomSpace } from '@/lib/keyboard';
 import { formatDuration } from '@/lib/waveform-samples';
 
 export default function ChatPage() {
@@ -34,7 +34,7 @@ function Chat({ contact }: { contact: Contact }) {
   const [text, setText] = useState('');
   const [attaching, setAttaching] = useState(false);
   const list = useRef<ComponentRef<typeof ScrollView>>(null);
-  const insets = useSafeAreaInsets();
+  const bottomSpace = useBottomSpace();
 
   useEffect(() => enterChat(contact.id), [contact.id]);
 
@@ -83,7 +83,7 @@ function Chat({ contact }: { contact: Contact }) {
           </ScrollView>
           <View
             className="flex-row items-center gap-3 rounded-t-card bg-card px-7 pt-4 shadow-card"
-            style={{ paddingBottom: insets.bottom + 14 }}
+            style={{ paddingBottom: bottomSpace + 14 }}
           >
             <CommentField
               attachLabel="Send a picture"

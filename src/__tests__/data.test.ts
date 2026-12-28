@@ -19,7 +19,14 @@ import { FOODS } from '@/db/seed';
 import { storage } from '@/db/storage';
 import { CONTACTS, toChats } from '@/lib/contacts';
 import { addDays, dayKey, relativeDay, shortTime } from '@/lib/dates';
-import { bookingTitle, eventsOn, eventTime, minutesOf, searchEvents } from '@/lib/events';
+import {
+  bookingTitle,
+  eventsOn,
+  eventTime,
+  minutesOf,
+  nextEvent,
+  searchEvents,
+} from '@/lib/events';
 import { energyOn, lastDays, percentChange, shares } from '@/lib/health';
 import { cropRecording, cutRecording } from '@/lib/recording';
 
@@ -193,6 +200,21 @@ describe('dates and events', () => {
     expect(on(TODAY)).toBe('Booked for today');
     expect(on('2026-04-23', '9:30 AM')).toBe('Booked for Thursday');
     expect(on('2026-04-27')).toBe('Booked for 27 April');
+  });
+
+  test('the next event has not begun yet', () => {
+    const at = (id: string, start: string, time?: string) =>
+      ({ id, title: id, start, time, tone: 'meadow' }) as const;
+    const events = [
+      at('later', TODAY, '6:30 PM'),
+      at('over', TODAY, '9:00 AM'),
+      at('tomorrow', addDays(TODAY, 1), '8:00 AM'),
+    ];
+    const next = (hours: number) => nextEvent(events, new Date(2026, 3, 20, hours, 20))?.id;
+    expect([next(8), next(10), next(19)]).toEqual(['over', 'later', 'tomorrow']);
+    expect(nextEvent([...events, at('all day', TODAY)], new Date(2026, 3, 20, 19))?.id).toBe(
+      'all day',
+    );
   });
 
   test('events of a day are in the order of their time', () => {

@@ -40,6 +40,7 @@ export default function Settings() {
   const { messages, notifications } = useTable('settings');
   const invitations = useTable('invitations');
   const [resetting, setResetting] = useState(false);
+  const [explaining, setExplaining] = useState(false);
   const tabBarSpace = useTabBarSpace();
 
   return (
@@ -140,7 +141,7 @@ export default function Settings() {
               <Switch
                 accessibilityLabel="Right to left"
                 checked={isRightToLeft()}
-                onCheckedChange={setRightToLeft}
+                onCheckedChange={(checked) => setExplaining(!setRightToLeft(checked))}
               />
             }
             separator="edge"
@@ -194,6 +195,21 @@ export default function Settings() {
               Cancel
             </Button>
           </View>
+        </View>
+      </Sheet>
+
+      <Sheet accessibilityLabel="Not in Expo Go" onOpenChange={setExplaining} open={explaining}>
+        <View className="gap-6">
+          <View className="gap-2">
+            <Text variant="title">Not in Expo Go</Text>
+            <Text className="text-muted-foreground">
+              Expo Go sets the direction when the app starts. To see it the other way round, stop
+              the server and run “bun run start:rtl”, or “bun run start” to go back.
+            </Text>
+          </View>
+          <Button onPress={() => setExplaining(false)} variant="secondary">
+            OK
+          </Button>
         </View>
       </Sheet>
     </TabScreen>

@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { goBack } from '@/components/screen';
 import { Header } from '@/components/ui/header';
 import { Text } from '@/components/ui/text';
+import { useBottomSpace } from '@/lib/keyboard';
 import { cn } from '@/lib/utils';
 
 type PageProps = {
@@ -21,7 +21,7 @@ type PageProps = {
 
 /** A page that opens on top of another one, with a way back. These pages are not in the design. */
 export function Page({ actions, children, footer, padded = true, title }: PageProps) {
-  const insets = useSafeAreaInsets();
+  const bottomSpace = useBottomSpace();
 
   return (
     <View className="flex-1 bg-background bg-linear-to-br from-background to-background-end">
@@ -30,7 +30,7 @@ export function Page({ actions, children, footer, padded = true, title }: PagePr
         <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
           <ScrollView
             contentContainerClassName="w-full max-w-[520px] grow self-center"
-            contentContainerStyle={{ paddingBottom: footer ? 24 : insets.bottom + 24 }}
+            contentContainerStyle={{ paddingBottom: footer ? 24 : bottomSpace + 24 }}
             keyboardShouldPersistTaps="handled"
           >
             <Text className="px-7 pt-1 pb-5 text-[34px]" variant="display">
@@ -41,7 +41,7 @@ export function Page({ actions, children, footer, padded = true, title }: PagePr
           {footer ? (
             <View
               className="rounded-t-card bg-card px-7 pt-5 shadow-card"
-              style={{ paddingBottom: insets.bottom + 16 }}
+              style={{ paddingBottom: bottomSpace + 16 }}
             >
               {footer}
             </View>

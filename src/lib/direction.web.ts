@@ -6,6 +6,7 @@ export const isRightToLeft = () => readTable('settings').rightToLeft;
 
 export function setRightToLeft(rightToLeft: boolean) {
   updateTable('settings', (settings) => ({ ...settings, rightToLeft }));
+  return true;
 }
 
 /** For the view around the whole app. The page gets it too, for styles that look at the document. */

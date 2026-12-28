@@ -25,8 +25,8 @@ import { IconTile } from '@/components/ui/icon-tile';
 import { ListRow } from '@/components/ui/list-row';
 import { Text } from '@/components/ui/text';
 import { useTable } from '@/db/database';
-import { addDays, dayKey, longDate, weekday } from '@/lib/dates';
-import { eventsAfter, eventTime } from '@/lib/events';
+import { dayKey, longDate, weekday } from '@/lib/dates';
+import { eventTime, nextEvent } from '@/lib/events';
 import { activeMinutes, energyOn, FOOD_GOAL } from '@/lib/health';
 import type { Tone } from '@/lib/tones';
 
@@ -63,7 +63,7 @@ function Home() {
   const day = useTable('activity').at(-1);
   const meals = useTable('meals');
   const today = dayKey();
-  const [next] = eventsAfter(useTable('events'), addDays(today, -1));
+  const next = nextEvent(useTable('events'));
   const tabBarSpace = useTabBarSpace();
 
   const minutes = day ? activeMinutes(day) : 0;

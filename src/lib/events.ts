@@ -1,5 +1,5 @@
 import type { CalendarEvent } from '@/db/types';
-import { addDays, type DayKey, longDate, relativeDay, weekday } from '@/lib/dates';
+import { addDays, type DayKey, dayKey, longDate, relativeDay, weekday } from '@/lib/dates';
 
 /** By day, and within a day: whole days first, then by time. */
 const byTime = (a: CalendarEvent, b: CalendarEvent) =>
@@ -18,6 +18,15 @@ export function eventsOn(events: CalendarEvent[], day: DayKey) {
 
 export function eventsAfter(events: CalendarEvent[], day: DayKey) {
   return events.filter(({ start }) => start > day).sort(byTime);
+}
+
+/** The first event that has not begun yet. Whole days count until they are over. */
+export function nextEvent(events: CalendarEvent[], now = new Date()) {
+  const today = dayKey(now);
+  const minutes = now.getHours() * 60 + now.getMinutes();
+  return eventsAfter(events, addDays(today, -1)).find(
+    ({ start, time }) => start > today || !time || minutesOf(time) >= minutes,
+  );
 }
 
 export function searchEvents(events: CalendarEvent[], query: string) {

@@ -1,11 +1,12 @@
 import { type Href, router } from 'expo-router';
-import { type ReactNode, useEffect, useState } from 'react';
-import { Keyboard, View } from 'react-native';
+import type { ReactNode } from 'react';
+import { View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BagIcon, BellIcon, HeartIcon, HomeIcon, MessageIcon } from '@/components/app-icons';
 import { useCart } from '@/components/store';
 import { TabBar, type TabBarItem } from '@/components/ui/tab-bar';
+import { useKeyboardOpen } from '@/lib/keyboard';
 import { cartCount } from '@/lib/store';
 import { cn } from '@/lib/utils';
 
@@ -27,22 +28,6 @@ const LIKES: Href = '/store/gallery?filter=liked';
 /** Space to leave at the end of a list, so its last row can scroll out from under the tab bar. */
 export function useTabBarSpace() {
   return useSafeAreaInsets().bottom + 62 + 16;
-}
-
-/** Android makes the screen shorter for the keyboard, which would put the tab bar on top of it. */
-function useKeyboardOpen() {
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    const shown = Keyboard.addListener('keyboardDidShow', () => setOpen(true));
-    const hidden = Keyboard.addListener('keyboardDidHide', () => setOpen(false));
-    return () => {
-      shown.remove();
-      hidden.remove();
-    };
-  }, []);
-
-  return open;
 }
 
 type TabScreenProps = {
@@ -91,6 +76,7 @@ export function TabScreen({
       <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }}>
         {children}
       </SafeAreaView>
+      {/* Android makes the screen shorter for the keyboard, which would put the tab bar on top of it. */}
       {keyboardOpen ? null : (
         <TabBar
           className="absolute start-0 end-0 bottom-0"
