@@ -147,7 +147,7 @@ function Bubble({ message }: { message: Message }) {
           onPress={() => router.push(`/recordings/${recording.id}`)}
         >
           <Waveform
-            color={fromMe ? '#ffffff' : '--color-primary'}
+            color={fromMe ? '--color-primary-foreground' : '--color-primary'}
             progress={1}
             samples={recording.samples}
           />
