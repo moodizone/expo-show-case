@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "expo-show-case",
+    "name": "Expo Showcase",
     "slug": "expo-show-case",
     "version": "2.0.0",
     "orientation": "portrait",
@@ -9,9 +9,16 @@
     "userInterfaceStyle": "automatic",
     "ios": { "supportsTablet": true },
     "android": {
+      "package": "io.github.moodizone.showcase",
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE"
+      ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#3ed598"
       }
     },
     "web": { "output": "single", "favicon": "./assets/images/favicon.png" },
