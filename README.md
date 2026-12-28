@@ -68,12 +68,14 @@ bun run site:build       # the app as a website, in dist/
   changes that touch more than one table are in `src/db/actions.ts`.
 - React Hook Form with Zod. Each sign-up screen checks its own fields.
 
-`src/components/ui` and part of `src/lib` come from the kit. Do not edit them here: change the kit,
-publish it, then reinstall.
+`src/components/ui`, `src/components/charts` and part of `src/lib` come from the kit. They are not edited here: a
+change is made in the kit, and installed again. [Architecture](docs/architecture.md) explains the rest.
 
-```sh
-bunx shadcn@4.24.1 add @marvie/field --overwrite
-```
+## Change it, or make it yours
+
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how to send a change. To start your own app from this one, with your own
+name, signing key and server, read [Forking](docs/forking.md). Everything else, such as why things are the way they are
+and what is planned, is in [docs](docs/README.md).
 
 ## Credits
 

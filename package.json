@@ -16,7 +16,8 @@
     "web": "expo start --web",
     "site:build": "BASE_URL=/expo-show-case expo export --platform web && cp dist/index.html dist/404.html",
     "typecheck": "uniwind generate-artifacts --css ./src/global.css --dts ./src/uniwind-types.d.ts && tsc --noEmit",
-    "test": "jest",
+    "test": "jest && bun run check:repo",
+    "check:repo": "node --test scripts/check-repo.mjs",
     "lint": "biome check .",
     "format": "biome check --write ."
   },
