@@ -4,6 +4,9 @@ An Expo app that builds the screens of the Marvie design with
 [`marvie-ui-kit`](https://github.com/moodizone/marvie-ui-kit), a set of React Native components that are
 copied into the app as source code, like shadcn/ui.
 
+The design is by **[Toma Li](https://www.figma.com/@TomaLi)**, who shares the [Marvie iOS UI Kit](https://www.figma.com/community/file/827876058453173134)
+for free on Figma. This app turns that design into code.
+
 **[Try the app in your browser](https://moodizone.github.io/expo-show-case/)**
 
 ![Six screens of the app](docs/screens.png)
@@ -73,6 +76,6 @@ bunx shadcn@4.24.1 add @marvie/field --overwrite
 ## Credits
 
 Code: [MIT](LICENSE). Design adapted from
-[Marvie iOS UI Kit](https://www.figma.com/community/file/827876058453173134) by Toma Li,
+[Marvie iOS UI Kit](https://www.figma.com/community/file/827876058453173134) by [Toma Li](https://www.figma.com/@TomaLi),
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). All pictures and icons were
 drawn for this app; the design's own photos, characters and brand names are not used.
